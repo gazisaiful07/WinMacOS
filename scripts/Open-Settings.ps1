@@ -9,7 +9,7 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 $xaml = Join-Path $root 'ui/Settings.xaml'
 $reader = [System.Xml.XmlReader]::Create($xaml)
 try { $window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
-$controlNames = @('Platform','Actions','OriginalPath','Status','SaveTheme','ChooseOriginal','Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','Guide','Repository')
+$controlNames = @('Platform','Actions','OriginalPath','Status','SaveTheme','ChooseOriginal','Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','Guide','Repository','Spotlight','Launchpad','ControlCenter','Notifications')
 $controls = @{}
 foreach ($name in $controlNames) {
     $controls[$name] = $window.FindName($name)
@@ -25,7 +25,7 @@ $script:job = $null
 $script:jobLabel = ''
 function Set-ActionState {
     $idle = $null -eq $script:job
-    foreach ($name in @('Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','ChooseOriginal')) {
+    foreach ($name in @('Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','ChooseOriginal','Spotlight','Launchpad','ControlCenter','Notifications')) {
         $controls[$name].IsEnabled = $idle -and $supported
     }
     $controls.Dependencies.IsEnabled = $idle -and $supported -and $info.WinGetAvailable
@@ -93,6 +93,10 @@ $controls.SeelenUnload.Add_Click({ Start-Task 'Load-SeelenTheme.ps1' @('-Unload'
 $controls.Dock.Add_Click({ Start-Task 'Open-NativeMods.ps1' @('-Component','Dock') 'Open Dock guide' })
 $controls.Explorer.Add_Click({ Start-Task 'Open-NativeMods.ps1' @('-Component','Explorer') 'Open Explorer guide' })
 $controls.Caption.Add_Click({ Start-Task 'Open-NativeMods.ps1' @('-Component','Caption') 'Open caption guide' })
+$controls.Spotlight.Add_Click({ Start-Task 'Open-Companion.ps1' @('-Mode','Spotlight') 'Spotlight' })
+$controls.Launchpad.Add_Click({ Start-Task 'Open-Companion.ps1' @('-Mode','Launchpad') 'Launchpad' })
+$controls.ControlCenter.Add_Click({ Start-Task 'Open-Companion.ps1' @('-Mode','ControlCenter') 'Control Center' })
+$controls.Notifications.Add_Click({ Start-Task 'Open-Companion.ps1' @('-Mode','Notifications') 'Notifications' })
 $controls.Guide.Add_Click({ try { Start-Process notepad.exe -ArgumentList ('"' + (Join-Path $root 'docs/setup.md') + '"') } catch { Set-Status $_.Exception.Message } })
 $controls.Repository.Add_Click({ try { Start-Process 'https://github.com/gazisaiful07/WinMacOS' } catch { Set-Status $_.Exception.Message } })
 $timer = New-Object Windows.Threading.DispatcherTimer
