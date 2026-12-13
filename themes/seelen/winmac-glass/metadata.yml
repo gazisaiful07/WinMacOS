@@ -10,16 +10,17 @@ styles:
       color: var(--wm-text);
       border-bottom: 1px solid var(--wm-edge);
       font-family: "Segoe UI", sans-serif;
-      font-size: 13px;
+      font-size: calc(var(--wm-menu-font, 13) * 1px);
     }
     .ft-bar-item { border-radius: 6px; padding-inline: 5px; }
+    .ft-bar-item:focus-visible { outline: 2px solid var(--system-accent-color); }
     .ft-bar-item:hover { background: var(--wm-hover); }
   "@seelen/weg": |
     .weg-item {
       border-radius: 13px;
       transition: transform 150ms ease, background-color 150ms ease;
     }
-    .weg-item:hover { transform: translateY(-5px) scale(1.10); background-color: var(--wm-hover); }
+    .weg-item:hover { transform: translateY(-5px) scale(calc(var(--wm-dock-hover, 110) / 100)); background-color: var(--wm-hover); }
     .weg-item:focus-visible { outline: 2px solid var(--system-accent-color); }
     @media (prefers-reduced-motion: reduce) {
       .weg-item { transition: none; }
@@ -48,3 +49,24 @@ sharedStyles: |
     box-shadow: 0 8px 28px rgba(0,0,0,.18);
   }
   button[data-skin="default"], button[data-skin="solid"] { border-radius: 8px; }
+settings:
+  - group:
+      header: Menu bar
+      items:
+        - syntax: <number>
+          name: --wm-menu-font
+          label: Text size (px)
+          initialValue: 13
+          min: 11
+          max: 18
+          step: 1
+  - group:
+      header: Dock
+      items:
+        - syntax: <number>
+          name: --wm-dock-hover
+          label: Hover scale (%)
+          initialValue: 110
+          min: 100
+          max: 125
+          step: 5
