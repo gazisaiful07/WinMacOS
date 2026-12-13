@@ -17,3 +17,6 @@ jobs:
       - name: Validate with Windows PowerShell
         shell: powershell
         run: ./tests/Test-Foundation.ps1
+      - name: Compile native asset generator and validate theme files
+        shell: powershell
+        run: ./tests/Test-NativeTheme.ps1
