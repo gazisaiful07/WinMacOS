@@ -33,12 +33,7 @@
   <Grid Margin="20">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <StackPanel Margin="0,0,0,15">
-      <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-        <Ellipse Width="11" Height="11" Fill="#FFFF5F57" Margin="0,0,7,0"/>
-        <Ellipse Width="11" Height="11" Fill="#FFFEBC2E" Margin="0,0,7,0"/>
-        <Ellipse Width="11" Height="11" Fill="#FF28C840"/>
-        <TextBlock Text="  WINMACOS  /  DEVELOPMENT BUILD" FontSize="11" Foreground="#FF526175" VerticalAlignment="Center"/>
-      </StackPanel>
+      <TextBlock Text="WINMACOS  /  DEVELOPMENT BUILD" FontSize="11" Foreground="#FF526175" Margin="0,0,0,5"/>
       <TextBlock Text="System Settings" FontSize="30" FontWeight="SemiBold"/>
       <TextBlock x:Name="Platform" Text="Detecting Windows..." TextWrapping="Wrap" Foreground="#FF526175" Margin="0,5,0,0"/>
     </StackPanel>
