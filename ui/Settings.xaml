@@ -60,6 +60,12 @@
           </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}">
+          <StackPanel><TextBlock Style="{StaticResource Heading}" Text="Desktop Companion"/>
+            <TextBlock Style="{StaticResource Description}" Text="Open the local app launcher, filename search, audio controls and Windows notification settings. These are development utilities, not replacements for every native shell feature."/>
+            <WrapPanel><Button x:Name="Spotlight" Content="Spotlight"/><Button x:Name="Launchpad" Content="Launchpad"/><Button x:Name="ControlCenter" Content="Control Center"/><Button x:Name="Notifications" Content="Notifications"/></WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
           <StackPanel><TextBlock Style="{StaticResource Heading}" Text="Recovery and information"/>
             <TextBlock Style="{StaticResource Description}" Text="Restore only reopens the saved original theme and restores WinMacOS appearance values. It does not remove dependencies, reverse every Windows setting, or disable Windhawk mods."/>
             <WrapPanel><Button x:Name="Guide" Content="Setup and recovery guide"/><Button x:Name="Repository" Content="Open GitHub"/></WrapPanel>
