@@ -1,7 +1,7 @@
 # WinMacOS
 A macOS Tahoe-inspired Windows 10/11 desktop transformation. Windows remains the operating system.
 
-**Status: development foundation, not a finished theme or release.** No Windows client UI compatibility tests have passed yet.
+**Status: development integration build, not a finished theme or release.** No Windows client UI compatibility tests have passed yet.
 
 ## Target experience
 - Functional dock and top menu/status bar, launcher, search and control center.
@@ -26,3 +26,12 @@ Do not publish a full transformation until setup and rollback, actual native con
 
 ## Open source and compatibility
 Original WinMacOS integration code is [MIT licensed](LICENSE). See [third-party notices](THIRD-PARTY.md) and [contributing](CONTRIBUTING.md). No paid dependency is required by the current design. `scripts/Get-Compatibility.ps1` reports a candidate platform without changing settings. Platform choices in `profiles/platforms.json` are not yet implemented or tested; unsupported builds must remain unchanged.
+
+## Implemented development components
+- `Install.bat`: opt-in dependency installation only.
+- `scripts/Apply-Appearance.ps1` and `Restore-Appearance.bat`: backup, apply, restore three per-user appearance registry values.
+- `themes/seelen/winmac-glass/metadata.yml`: original Seelen CSS theme; live visual validation pending.
+- `scripts/New-Artwork.ps1`: original light/dark 4K wallpapers and a blue folder icon generator.
+- `scripts/Open-NativeMods.ps1`: build-gated upstream documentation links; does not install or activate mods.
+
+See [developer setup and gaps](docs/setup.md). No full installer or system-wide rollback is claimed. Windows 10 native traffic-light buttons and universal custom title bars remain unimplemented. The upstream caption mod is validated by its author only on a specific Windows 11 25H2 x64 build. Windows CI checks are not yet confirmed.
