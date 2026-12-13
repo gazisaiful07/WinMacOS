@@ -43,3 +43,8 @@ Previous foundation CI passed on Windows Server 2022 and 2025 (run 49150495686).
 
 ### WinMacOS Settings (development)
 `Settings.bat` opens the WPF control panel. It detects the candidate platform and provides explicit controls for choosing a saved original theme, applying Light/Dark, restoring appearance, installing dependencies, loading/unloading the Seelen session theme, and opening build-gated native mod guides. Mutating actions are blocked on unsupported builds. A separate worker process runs each script; zero exit does not prove visual application. No execution policy changes, auto-elevation, or automatic Windhawk injection. The WPF load and script syntax validation are included in CI, but interaction tests and native mod automation are pending.
+
+### Native mod integration (experimental)
+The [native integration guide](docs/native-integration.md) explains `scripts/Set-NativeModPreset.ps1` and `profiles/native-mods.json`. For already installed upstream Windhawk mods, the script previews settings via the optional Windhawk 2 CLI, merges the chosen preset, backs up the existing settings, and can restore them. The Dock uses the native taskbar mod, Explorer selects OS26 Liquid Glass, and Caption uses left-side traffic lights (Windows 11 build 26200 only). Menu bar and Windows 10 dock remain Seelen-based; the Glass theme exposes text size and hover scale controls. Mod installation, activation, DWM prerequisites and live testing remain manual. No full system-wide transformation or Windows 10 native caption implementation is claimed.
+
+The Settings WPF load/syntax CI run 49151274575 succeeded; the new preset checks are not yet confirmed. See https://github.com/gazisaiful07/WinMacOS/actions/runs/49151274575.
