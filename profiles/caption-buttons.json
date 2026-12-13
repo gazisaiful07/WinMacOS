@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "engine": "Windhawk",
+  "modId": "caption-buttons-customizer",
+  "settings": {
+    "buttons.moveButtons": 1,
+    "buttons.order": "closeMinMax",
+    "buttonStyle.style": "macos",
+    "buttonStyle.closeColor": "#FF5F57",
+    "buttonStyle.minimizeColor": "#FEBC2E",
+    "buttonStyle.maximizeColor": "#28C840",
+    "buttonStyle.restartDwmOnUnload": 0,
+    "titleText.titleAlign": "center",
+    "exclusions.excludedApps": "notepad.exe, taskmgr.exe, WindowsTerminal.exe",
+    "exclusions.excludedClasses": "CabinetWClass"
+  },
+  "status": "Candidate profile for manual validation; no automatic injection or registry modifications."
+}
