@@ -1,0 +1,79 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WinMacOS Settings" Width="860" Height="690" MinWidth="680" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Background="#FFF0F3F8"
+        FontFamily="Segoe UI" FontSize="13" Foreground="#FF1E293B">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="13,8"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="#FFF3F6FA"/>
+      <Setter Property="BorderBrush" Value="#FFD2DAE6"/>
+      <Setter Property="Foreground" Value="#FF1E293B"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="Surface" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#FFE2EBFA"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#FFCEDDF2"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#FF2868CC"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,7"/></Style>
+    <Style x:Key="Description" TargetType="TextBlock"><Setter Property="Foreground" Value="#FF526175"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,0,0,12"/></Style>
+    <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="13"/><Setter Property="Padding" Value="17"/><Setter Property="Margin" Value="0,0,0,12"/><Setter Property="BorderBrush" Value="#FFDCE3ED"/><Setter Property="BorderThickness" Value="1"/></Style>
+  </Window.Resources>
+  <Grid Margin="20">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel Margin="0,0,0,15">
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+        <Ellipse Width="11" Height="11" Fill="#FFFF5F57" Margin="0,0,7,0"/>
+        <Ellipse Width="11" Height="11" Fill="#FFFEBC2E" Margin="0,0,7,0"/>
+        <Ellipse Width="11" Height="11" Fill="#FF28C840"/>
+        <TextBlock Text="  WINMACOS  /  DEVELOPMENT BUILD" FontSize="11" Foreground="#FF526175" VerticalAlignment="Center"/>
+      </StackPanel>
+      <TextBlock Text="System Settings" FontSize="30" FontWeight="SemiBold"/>
+      <TextBlock x:Name="Platform" Text="Detecting Windows..." TextWrapping="Wrap" Foreground="#FF526175" Margin="0,5,0,0"/>
+    </StackPanel>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="Actions" Margin="0,0,9,0">
+        <Border Style="{StaticResource Card}">
+          <StackPanel><TextBlock Style="{StaticResource Heading}" Text="Appearance"/>
+            <TextBlock Style="{StaticResource Description}" Text="Save your original Windows theme first. Light and Dark open a generated native Windows theme with original wallpaper, cursors, desktop icons and sounds."/>
+            <WrapPanel><Button x:Name="SaveTheme" Content="Windows Personalization"/><Button x:Name="ChooseOriginal" Content="Choose saved original theme"/></WrapPanel>
+            <TextBlock x:Name="OriginalPath" Text="No original theme selected." TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <WrapPanel><Button x:Name="Light" Content="Apply Light"/><Button x:Name="Dark" Content="Apply Dark"/><Button x:Name="Restore" Content="Restore original theme"/></WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+          <StackPanel><TextBlock Style="{StaticResource Heading}" Text="Desktop and Dock"/>
+            <TextBlock Style="{StaticResource Description}" Text="Install the free upstream dependencies explicitly. Start Seelen UI before loading the session theme. Use only one dock at a time."/>
+            <WrapPanel><Button x:Name="Dependencies" Content="Install dependencies"/><Button x:Name="SeelenLoad" Content="Load Glass theme"/><Button x:Name="SeelenUnload" Content="Unload Glass theme"/></WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+          <StackPanel><TextBlock Style="{StaticResource Heading}" Text="Native Windows integrations"/>
+            <TextBlock Style="{StaticResource Description}" Text="These buttons open upstream guides, not automatic mod installers. On supported builds, evaluate each mod in a disposable VM before use. Windows 10 caption replacement is not implemented."/>
+            <WrapPanel><Button x:Name="Dock" Content="Native Dock guide"/><Button x:Name="Explorer" Content="Finder / Explorer guide"/><Button x:Name="Caption" Content="Traffic-light buttons guide"/></WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+          <StackPanel><TextBlock Style="{StaticResource Heading}" Text="Recovery and information"/>
+            <TextBlock Style="{StaticResource Description}" Text="Restore only reopens the saved original theme and restores WinMacOS appearance values. It does not remove dependencies, reverse every Windows setting, or disable Windhawk mods."/>
+            <WrapPanel><Button x:Name="Guide" Content="Setup and recovery guide"/><Button x:Name="Repository" Content="Open GitHub"/></WrapPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" CornerRadius="9" Background="#FFE4EAF3" Padding="12" Margin="0,9,0,0">
+      <TextBlock x:Name="Status" Text="Development build. No Windows client visual validation yet." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    </Border>
+  </Grid>
+</Window>
