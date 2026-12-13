@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "mods": [
+    {
+      "component": "Dock",
+      "id": "macos-style-dock",
+      "builds": [
+        26100,
+        26200
+      ],
+      "settings": {
+        "dockSize.size": 70,
+        "dockSize.paddingHorizontal": 13,
+        "dockSize.paddingVertical": 10,
+        "dockSize.iconSpacing": 10,
+        "dockSize.magnification": 60,
+        "dockSize.magnificationRange": 55,
+        "dockSize.animationSpeed": 180,
+        "dockSize.autoHide": "hybrid"
+      }
+    },
+    {
+      "component": "Explorer",
+      "id": "windows-11-file-explorer-styler",
+      "builds": [
+        26100,
+        26200
+      ],
+      "settings": {
+        "theme": "OS26 Liquid Glass"
+      }
+    },
+    {
+      "component": "Caption",
+      "id": "caption-buttons-customizer",
+      "builds": [
+        26200
+      ],
+      "settings": {
+        "buttons.moveButtons": 1,
+        "buttons.order": "closeMinMax",
+        "buttons.buttonTighten": 12,
+        "buttonStyle.style": "macos",
+        "buttonStyle.closeColor": "#FF5F57",
+        "buttonStyle.minimizeColor": "#FEBC2E",
+        "buttonStyle.maximizeColor": "#28C840",
+        "buttonStyle.restartDwmOnUnload": 0,
+        "titleText.titleAlign": "center"
+      }
+    }
+  ]
+}
