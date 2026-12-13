@@ -32,3 +32,6 @@ jobs:
       - name: Validate native integration presets
         shell: powershell
         run: ./tests/Test-NativePresets.ps1
+      - name: Validate Companion search, CSharp audio and WPF
+        shell: powershell
+        run: ./tests/Test-Companion.ps1
