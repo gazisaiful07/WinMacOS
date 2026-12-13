@@ -34,9 +34,12 @@ Original WinMacOS integration code is [MIT licensed](LICENSE). See [third-party 
 - `scripts/New-Artwork.ps1`: original light/dark 4K wallpapers and a blue folder icon generator.
 - `scripts/Open-NativeMods.ps1`: build-gated upstream documentation links; does not install or activate mods.
 
-See [developer setup and gaps](docs/setup.md). No full installer or system-wide rollback is claimed. Windows 10 native traffic-light buttons and universal custom title bars remain unimplemented. The upstream caption mod is validated by its author only on a specific Windows 11 25H2 x64 build. Windows CI checks are not yet confirmed.
+See [developer setup and gaps](docs/setup.md). No full installer or system-wide rollback is claimed. Windows 10 native traffic-light buttons and universal custom title bars remain unimplemented. The upstream caption mod is validated by its author only on a specific Windows 11 25H2 x64 build. The native theme and foundation CI checks passed; client visual testing is still pending.
 
 ### Native appearance assets
 `scripts/New-NativeTheme.ps1` compiles the original `src/NativeAssets.cs` generator and produces two Windows `.theme` files referencing 15 static cursor roles, 5 desktop icons, 4 sounds and 4K wallpapers. `scripts/Apply-NativeTheme.ps1` opens a native theme after saving a reference to a user-saved original theme and backing up the three appearance values. Restore reopens that original theme; no claim of complete state restoration. Global icon replacement and desktop UI validation remain pending. No Apple assets are used.
 
-Previous foundation CI passed on Windows Server 2022 and 2025 (run 49150495686). New native asset CI results are not yet confirmed.
+Previous foundation CI passed on Windows Server 2022 and 2025 (run 49150495686). Native asset compilation and file-format checks also passed on both runners ([run 49150856270](https://github.com/gazisaiful07/WinMacOS/actions/runs/49150856270)).
+
+### WinMacOS Settings (development)
+`Settings.bat` opens the WPF control panel. It detects the candidate platform and provides explicit controls for choosing a saved original theme, applying Light/Dark, restoring appearance, installing dependencies, loading/unloading the Seelen session theme, and opening build-gated native mod guides. Mutating actions are blocked on unsupported builds. A separate worker process runs each script; zero exit does not prove visual application. No execution policy changes, auto-elevation, or automatic Windhawk injection. The WPF load and script syntax validation are included in CI, but interaction tests and native mod automation are pending.
