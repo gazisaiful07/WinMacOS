@@ -23,3 +23,6 @@ Native caption support for Windows 10 and custom title bars, a complete system-w
 - https://github.com/eythaann/Seelen-UI/blob/master/documentation/theme-guidelines.md
 
 Native theme format reference: https://learn.microsoft.com/en-us/windows/win32/controls/themesfileformat-overview. The new asset generator and theme-file checks run in Windows CI; desktop application and visual quality remain unverified.
+
+## Control panel (development)
+Open `Settings.bat` in the test VM to use the same scripts through the Settings window. If Windows PowerShell execution policy blocks a script, review and follow your administrator's policy; the launcher does not bypass or change it. Save a theme in Personalization and select the saved `.theme` file before applying either appearance. One worker runs at a time, and the panel reports its exit code. Native integration buttons open upstream guides, not installers. The existing Windows title bar is intentionally preserved in the panel until native traffic-light customization is validated. The Windhawk 2.0 beta CLI is not a required dependency. See https://windhawk.net/beta and https://github.com/eythaann/Seelen-UI/blob/master/documentation/resource-guidelines.md for upstream CLI status and session loading.
