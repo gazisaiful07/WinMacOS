@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "status": "planned; not applied or tested",
+  "profiles": [
+    {
+      "id": "win10-22h2-x64",
+      "builds": [
+        19045
+      ],
+      "dock": "seelen",
+      "toolbar": "seelen",
+      "caption": "windhawk-candidate",
+      "explorer": "native-win10-customization-pending"
+    },
+    {
+      "id": "win11-24h2-25h2-x64",
+      "builds": [
+        26100,
+        26200
+      ],
+      "dock": "windhawk-macos-style-dock",
+      "toolbar": "seelen-toolbar-only",
+      "caption": "windhawk-candidate",
+      "explorer": "windhawk-windows-11-file-explorer-styler"
+    }
+  ],
+  "constraints": [
+    "Only one dock owner per session. Seelen dock must be disabled for native dock profile.",
+    "Do not enable screen-capture-based glass by default.",
+    "Never turn off Smart App Control or other security features to enable a mod.",
+    "Unknown builds are unsupported until explicitly validated.",
+    "Upstream mod installation and settings application are not implemented yet."
+  ]
+}
