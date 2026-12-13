@@ -35,3 +35,8 @@ Original WinMacOS integration code is [MIT licensed](LICENSE). See [third-party 
 - `scripts/Open-NativeMods.ps1`: build-gated upstream documentation links; does not install or activate mods.
 
 See [developer setup and gaps](docs/setup.md). No full installer or system-wide rollback is claimed. Windows 10 native traffic-light buttons and universal custom title bars remain unimplemented. The upstream caption mod is validated by its author only on a specific Windows 11 25H2 x64 build. Windows CI checks are not yet confirmed.
+
+### Native appearance assets
+`scripts/New-NativeTheme.ps1` compiles the original `src/NativeAssets.cs` generator and produces two Windows `.theme` files referencing 15 static cursor roles, 5 desktop icons, 4 sounds and 4K wallpapers. `scripts/Apply-NativeTheme.ps1` opens a native theme after saving a reference to a user-saved original theme and backing up the three appearance values. Restore reopens that original theme; no claim of complete state restoration. Global icon replacement and desktop UI validation remain pending. No Apple assets are used.
+
+Previous foundation CI passed on Windows Server 2022 and 2025 (run 49150495686). New native asset CI results are not yet confirmed.
