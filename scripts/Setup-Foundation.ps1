@@ -5,10 +5,11 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $packages = @('Seelen.SeelenUI','RamenSoftware.Windhawk','Microsoft.PowerToys')
 $os = Get-CimInstance Win32_OperatingSystem
-if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 19045) {
-    throw 'Target is Windows 10 22H2 or a Windows 11 client build. Other platforms are unvalidated.'
+if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -notin @(19045,26100,26200)) {
+    throw 'Only Windows 10 22H2 and Windows 11 24H2/25H2 client builds are candidate targets.'
 }
-if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64' -and $env:PROCESSOR_ARCHITEW6432 -ne 'AMD64') {
+$arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+if ($arch -ne 'AMD64') {
     throw 'This foundation targets x64; ARM64 is not validated.'
 }
 $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
