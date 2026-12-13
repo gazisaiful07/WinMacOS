@@ -29,3 +29,6 @@ jobs:
           if ($errors.Count -gt 0) { throw ($errors | Out-String) }
           powershell.exe -NoLogo -NoProfile -STA -File ./scripts/Open-Settings.ps1 -ValidateOnly
           if ($LASTEXITCODE -ne 0) { throw 'Settings validation failed' }
+      - name: Validate native integration presets
+        shell: powershell
+        run: ./tests/Test-NativePresets.ps1
