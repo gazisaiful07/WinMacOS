@@ -13,5 +13,5 @@ if ($dock.id -ne 'macos-style-dock' -or $dock.settings.'dockSize.magnification' 
 if ($exp.id -ne 'windows-11-file-explorer-styler' -or $exp.settings.theme -ne 'OS26 Liquid Glass') { throw 'Invalid Explorer preset' }
 if ($cap.id -ne 'caption-buttons-customizer' -or $cap.builds.Count -ne 1 -or $cap.builds[0] -ne 26200) { throw 'Unsafe caption build gate' }
 if ($cap.settings.'buttons.order' -ne 'closeMinMax' -or $cap.settings.'buttonStyle.restartDwmOnUnload' -ne 0) { throw 'Unexpected caption options' }
-foreach ($m in $p.mods) { if ($m.builds -contains 19045) { throw 'Native Windhawk presets must not target Windows 10' } }
+foreach ($m in $p.mods) { if ($m.builds -contains 19045 -or $m.builds -contains 26300) { throw 'Native Windhawk presets must not target Windows 10 or build 26300' } }
 Write-Host 'Native preset syntax and profile checks passed. No live Windhawk installation or desktop changes tested.'
