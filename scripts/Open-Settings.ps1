@@ -89,7 +89,9 @@ $controls.ChooseOriginal.Add_Click({
 $controls.Light.Add_Click({ if (Confirm-Task 'Open the Light theme and back up the supported appearance values? Use a test VM.') { Start-Task 'Apply-NativeTheme.ps1' @('-Mode','Light','-OriginalTheme',$script:original) 'Apply Light' } })
 $controls.Dark.Add_Click({ if (Confirm-Task 'Open the Dark theme and back up the supported appearance values? Use a test VM.') { Start-Task 'Apply-NativeTheme.ps1' @('-Mode','Dark','-OriginalTheme',$script:original) 'Apply Dark' } })
 $controls.Restore.Add_Click({ if (Confirm-Task 'Open the saved original theme and restore the backed-up appearance values?') { Start-Task 'Apply-NativeTheme.ps1' @('-Mode','Restore') 'Restore theme' } })
-$controls.Dependencies.Add_Click({ if (Confirm-Task 'Install Seelen UI, Windhawk and PowerToys through WinGet? Upstream installers may request approval or elevation.') { Start-Task 'Setup-Foundation.ps1' @('-Install') 'Dependency setup' } })
+$controls.Dependencies.Add_Click({
+    $prompt = if ($info.CandidateProfile -eq 'win11-26h2-x64-limited') { 'Install Seelen UI and PowerToys through WinGet? Native Windhawk mods remain unavailable on build 26300.' } else { 'Install Seelen UI, Windhawk and PowerToys through WinGet? Upstream installers may request approval or elevation.' }
+    if (Confirm-Task $prompt) { Start-Task 'Setup-Foundation.ps1' @('-Install') 'Dependency setup' } })
 $controls.SeelenLoad.Add_Click({ Start-Task 'Load-SeelenTheme.ps1' @() 'Load session theme' })
 $controls.SeelenUnload.Add_Click({ Start-Task 'Load-SeelenTheme.ps1' @('-Unload') 'Unload session theme' })
 $controls.Dock.Add_Click({ Start-Task 'Open-NativeMods.ps1' @('-Component','Dock') 'Open Dock guide' })
@@ -119,5 +121,6 @@ $window.Add_Closing({
 $window.Add_Closed({ $timer.Stop() })
 Read-Original
 if (-not $supported) { Set-Status 'Unsupported build. System-changing actions are disabled.' }
+elseif ($info.CandidateProfile -eq 'win11-26h2-x64-limited') { Set-Status 'Build 26300 limited preview: native Dock, Explorer and caption mods remain disabled. Seelen setup is manual; desktop testing is pending.' }
 $timer.Start()
 [void]$window.ShowDialog()
