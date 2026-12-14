@@ -11,7 +11,7 @@ if (-not ('WinMacOS.AudioEndpoint' -as [type])) { Add-Type -Path (Join-Path $roo
 $reader=[Xml.XmlReader]::Create((Join-Path $root 'ui/Companion.xaml'))
 try { $window=[Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
 $c=@{}
-foreach ($name in @('Tabs','SearchTab','AppsTab','ControlTab','NotificationTab','Query','SearchCount','Results','OpenSearch','AppQuery','Apps','OpenApp','AudioState','Volume','SetVolume','Mute','RefreshAudio','Wifi','Bluetooth','Display','Sound','Power','Focus','NotificationHint','NotificationSettings','Status')) {
+foreach ($name in @('Tabs','SearchTab','AppsTab','ControlTab','NotificationTab','Query','SearchCount','Results','OpenSearch','AppQuery','Apps','OpenApp','AudioState','Volume','SetVolume','Mute','RefreshAudio','Wifi','Bluetooth','Display','Sound','Power','Focus','NotificationHint','NotificationSettings','Status','Brightness','BrightnessState','SetBrightness','RefreshBrightness','MotionEnable','MotionReduce','MotionRestore','LockScreen')) {
     $c[$name]=$window.FindName($name)
     if ($null -eq $c[$name]) { throw "Missing companion control $name" }
 }
@@ -73,6 +73,29 @@ $c.Display.Add_Click({Open-SystemSettings 'ms-settings:display'})
 $c.Sound.Add_Click({Open-SystemSettings 'ms-settings:sound'})
 $c.Power.Add_Click({Open-SystemSettings 'ms-settings:powersleep'})
 $c.Focus.Add_Click({Open-SystemSettings 'ms-settings:quiethours'})
+function Read-Brightness {
+    try {
+        $value=& (Join-Path $PSScriptRoot 'Set-DisplayBrightness.ps1') -Mode Status
+        $c.Brightness.Value=$value
+        $c.BrightnessState.Text="Current brightness: $value%"
+        $c.SetBrightness.IsEnabled=$true
+    } catch { $c.BrightnessState.Text='Direct brightness unavailable on this display.'; $c.SetBrightness.IsEnabled=$false; Status $_.Exception.Message }
+}
+$c.RefreshBrightness.Add_Click({Read-Brightness})
+$c.SetBrightness.Add_Click({
+    try {
+        $value=& (Join-Path $PSScriptRoot 'Set-DisplayBrightness.ps1') -Mode Set -Percent ([int]$c.Brightness.Value)
+        $c.BrightnessState.Text="Reported brightness: $value%"
+    } catch {Status $_.Exception.Message}
+})
+function Change-Motion([string]$Mode) {
+    try { & (Join-Path $PSScriptRoot 'Set-WindowMotion.ps1') -Mode $Mode; Status "Native motion operation: $Mode. Check Windows appearance." }
+    catch { Status $_.Exception.Message }
+}
+$c.MotionEnable.Add_Click({Change-Motion 'Enable'})
+$c.MotionReduce.Add_Click({Change-Motion 'Reduce'})
+$c.MotionRestore.Add_Click({Change-Motion 'Restore'})
+$c.LockScreen.Add_Click({Open-SystemSettings 'ms-settings:lockscreen'})
 $c.NotificationSettings.Add_Click({Open-SystemSettings 'ms-settings:notifications'})
 $window.Add_PreviewKeyDown({param($sender,$e) if ($e.Key -eq 'Escape') {$window.Close();$e.Handled=$true}})
 Refresh-Search; Refresh-Apps; Refresh-Audio
