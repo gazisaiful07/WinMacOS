@@ -16,14 +16,20 @@ if ($Mode -ne 'Preview') {
 }
 if ($Mode -eq 'Restore') {
     if (-not (Test-Path -LiteralPath $backup) -or -not (Test-Path -LiteralPath $hashFile)) { throw 'No complete Seelen settings backup.' }
-    if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne (Get-Content -LiteralPath $hashFile -Raw).Trim()) { throw 'Seelen settings changed after apply; refusing to overwrite newer preferences. Original backup is available for manual review.' }
+    $currentHash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+    $originalHash=(Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash
+    if ($currentHash -ne $originalHash -and $currentHash -ne (Get-Content -LiteralPath $hashFile -Raw).Trim()) { throw 'Seelen settings changed after apply; refusing to overwrite newer preferences. Original backup is available for manual review.' }
     $tmp=Join-Path (Split-Path -Parent $path) ('winmac-restore-'+[guid]::NewGuid().ToString('N')+'.tmp')
     try {
         Copy-Item -LiteralPath $backup -Destination $tmp
         [IO.File]::Replace($tmp,$path,$null)
         if ((Get-FileHash -LiteralPath $path).Hash -ne (Get-FileHash -LiteralPath $backup).Hash) { throw 'Restore verification failed.' }
     } finally { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp } }
-    Write-Host 'Original Seelen settings restored. Backup retained. Restart Seelen UI manually.'
+    $history=Join-Path $base ('history-'+[guid]::NewGuid().ToString('N'))
+    [void](New-Item -ItemType Directory -Path $history)
+    Move-Item -LiteralPath $backup -Destination $history
+    Move-Item -LiteralPath $hashFile -Destination $history
+    Write-Host 'Original Seelen settings restored. Historical backup retained. Restart Seelen UI manually.'
     return
 }
 $beforeHash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
