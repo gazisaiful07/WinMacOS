@@ -24,6 +24,8 @@ foreach ($name in $plan.files) { if (-not (Test-Path -LiteralPath (Join-Path $ro
 if ($InstallDependencies) {
     & (Join-Path $PSScriptRoot 'Setup-Foundation.ps1') -Install
 }
+# Re-check after upstream installers, which may take some time.
+if ((Test-Path -LiteralPath $app) -or (Test-Path -LiteralPath $links)) { throw 'A WinMacOS installation appeared during dependency setup.' }
 [void](New-Item -ItemType Directory -Path $base -Force)
 $stage=Join-Path $base ('Stage-'+[guid]::NewGuid().ToString('N'))
 $stageOwned=$false
@@ -37,7 +39,7 @@ try {
     }
     [pscustomobject]@{schemaVersion=1; product='WinMacOS'; installedUtc=[DateTime]::UtcNow.ToString('o')} |
         ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage '.winmacos-install.json') -Encoding UTF8
-    Move-Item -LiteralPath $stage -Destination $app
+    [IO.Directory]::Move($stage,$app)
     $stageOwned=$false
     $appOwned=$true
     [void](New-Item -ItemType Directory -Path $links)
