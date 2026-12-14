@@ -15,6 +15,8 @@ foreach ($name in $controlNames) {
     $controls[$name] = $window.FindName($name)
     if ($null -eq $controls[$name]) { throw "Missing UI control: $name" }
 }
+. (Join-Path $PSScriptRoot 'Window-Chrome.ps1')
+Add-WinMacWindowChrome $window
 if ($ValidateOnly) { Write-Host 'WPF XAML loaded and named controls verified. No window shown or changes made.'; return }
 $info = & (Join-Path $PSScriptRoot 'Get-Compatibility.ps1') | ConvertFrom-Json
 $supported = $info.CandidateProfile -ne 'unsupported'
