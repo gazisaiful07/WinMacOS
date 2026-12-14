@@ -9,7 +9,7 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 $xaml = Join-Path $root 'ui/Settings.xaml'
 $reader = [System.Xml.XmlReader]::Create($xaml)
 try { $window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
-$controlNames = @('Platform','Actions','OriginalPath','Status','SaveTheme','ChooseOriginal','Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','Guide','Repository','Spotlight','Launchpad','ControlCenter','Notifications')
+$controlNames = @('Platform','Actions','OriginalPath','Status','SaveTheme','ChooseOriginal','Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','Guide','Repository','Spotlight','Launchpad','ControlCenter','Notifications','LayoutPreview','LayoutApply','LayoutRestore')
 $controls = @{}
 foreach ($name in $controlNames) {
     $controls[$name] = $window.FindName($name)
@@ -27,7 +27,7 @@ $script:job = $null
 $script:jobLabel = ''
 function Set-ActionState {
     $idle = $null -eq $script:job
-    foreach ($name in @('Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','ChooseOriginal','Spotlight','Launchpad','ControlCenter','Notifications')) {
+    foreach ($name in @('Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','ChooseOriginal','Spotlight','Launchpad','ControlCenter','Notifications','LayoutPreview','LayoutApply','LayoutRestore')) {
         $controls[$name].IsEnabled = $idle -and $supported
     }
     $controls.Dependencies.IsEnabled = $idle -and $supported -and $info.WinGetAvailable
@@ -92,6 +92,23 @@ $controls.Restore.Add_Click({ if (Confirm-Task 'Open the saved original theme an
 $controls.Dependencies.Add_Click({
     $prompt = if ($info.CandidateProfile -eq 'win11-26h2-x64-limited') { 'Install Seelen UI and PowerToys through WinGet? Native Windhawk mods remain unavailable on build 26300.' } else { 'Install Seelen UI, Windhawk and PowerToys through WinGet? Upstream installers may request approval or elevation.' }
     if (Confirm-Task $prompt) { Start-Task 'Setup-Foundation.ps1' @('-Install') 'Dependency setup' } })
+$controls.LayoutPreview.Add_Click({
+    $layoutArgs=@('-Mode','Preview')
+    if ($info.NativeWindhawkPresets) { $layoutArgs+='-ToolbarOnly' }
+    Start-Task 'Set-SeelenDesktop.ps1' $layoutArgs 'Preview layout'
+})
+$controls.LayoutApply.Add_Click({
+    if (Confirm-Task 'Exit Seelen from its tray and ensure no conflicting dock is running. Apply the desktop layout with backup?') {
+        $layoutArgs=@('-Mode','Apply','-ConfirmNoConflict')
+        if ($info.NativeWindhawkPresets) { $layoutArgs+='-ToolbarOnly' }
+        Start-Task 'Set-SeelenDesktop.ps1' $layoutArgs 'Apply desktop layout'
+    }
+})
+$controls.LayoutRestore.Add_Click({
+    if (Confirm-Task 'Exit Seelen first. Restore the original layout if the settings file has not changed?') {
+        Start-Task 'Set-SeelenDesktop.ps1' @('-Mode','Restore') 'Restore desktop layout'
+    }
+})
 $controls.SeelenLoad.Add_Click({ Start-Task 'Load-SeelenTheme.ps1' @() 'Load session theme' })
 $controls.SeelenUnload.Add_Click({ Start-Task 'Load-SeelenTheme.ps1' @('-Unload') 'Unload session theme' })
 $controls.Dock.Add_Click({ Start-Task 'Open-NativeMods.ps1' @('-Component','Dock') 'Open Dock guide' })
