@@ -68,3 +68,6 @@ Previous desktop-extras CI and packaging passed in [run 49204079407](https://git
 
 ### Build 26300 compatibility hotfix
 Windows 11 x64 build 26300 now has a limited preview profile. The app installer and native theme entry point accept it, and dependency setup offers Seelen UI and PowerToys without Windhawk. Native taskbar, Explorer and caption presets remain disabled. App-only installation is available via `scripts/Install-WinMacOS.ps1` without `-InstallDependencies`. The new CI checks validate build mapping and mod restrictions; actual 26300 desktop behavior remains untested. Previous custom chrome and package CI passed in run 49204489844.
+
+### Seelen desktop layout preset
+The Settings panel now exposes schema-checked layout preview/apply/restore for Seelen. Build 26300 uses the centered bottom Seelen dock and top toolbar; 26100/26200 use a toolbar-only preset by default. Existing configuration is backed up before writing, and restore refuses to overwrite subsequent changes. Seelen must be closed for writes and restarted manually. Glass theme selection remains manual. See the setup guide for the prerequisites. Live desktop validation and the complete transformation remain pending. The preceding 26300 hotfix CI and packaging passed in run 49205006455. New layout tests are included in CI.
