@@ -9,7 +9,7 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 $xaml = Join-Path $root 'ui/Settings.xaml'
 $reader = [System.Xml.XmlReader]::Create($xaml)
 try { $window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
-$controlNames = @('Platform','Actions','OriginalPath','Status','SaveTheme','ChooseOriginal','Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','Guide','Repository','Spotlight','Launchpad','ControlCenter','Notifications','LayoutPreview','LayoutApply','LayoutRestore','DesktopLight','DesktopDark','DesktopRestore')
+$controlNames = @('Platform','Actions','OriginalPath','Status','SaveTheme','ChooseOriginal','Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','Guide','Repository','Finder','Spotlight','Launchpad','ControlCenter','Notifications','LayoutPreview','LayoutApply','LayoutRestore','DesktopLight','DesktopDark','DesktopRestore')
 $controls = @{}
 foreach ($name in $controlNames) {
     $controls[$name] = $window.FindName($name)
@@ -131,6 +131,7 @@ $controls.SeelenUnload.Add_Click({ Start-Task 'Load-SeelenTheme.ps1' @('-Unload'
 $controls.Dock.Add_Click({ Start-Task 'Open-NativeMods.ps1' @('-Component','Dock') 'Open Dock guide' })
 $controls.Explorer.Add_Click({ Start-Task 'Open-NativeMods.ps1' @('-Component','Explorer') 'Open Explorer guide' })
 $controls.Caption.Add_Click({ Start-Task 'Open-NativeMods.ps1' @('-Component','Caption') 'Open caption guide' })
+$controls.Finder.Add_Click({ Start-Task 'Open-Finder.ps1' @() 'WinMac Finder' })
 $controls.Spotlight.Add_Click({ Start-Task 'Open-Companion.ps1' @('-Mode','Spotlight') 'Spotlight' })
 $controls.Launchpad.Add_Click({ Start-Task 'Open-Companion.ps1' @('-Mode','Launchpad') 'Launchpad' })
 $controls.ControlCenter.Add_Click({ Start-Task 'Open-Companion.ps1' @('-Mode','ControlCenter') 'Control Center' })
