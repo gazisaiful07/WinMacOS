@@ -22,6 +22,17 @@
       "toolbar": "seelen-toolbar-only",
       "caption": "windhawk-candidate",
       "explorer": "windhawk-windows-11-file-explorer-styler"
+    },
+    {
+      "id": "win11-26h2-x64-limited",
+      "builds": [
+        26300
+      ],
+      "dock": "seelen",
+      "toolbar": "seelen",
+      "caption": "winmacos-app-only",
+      "explorer": "native-mod-unavailable",
+      "status": "limited preview; client tests pending"
     }
   ],
   "constraints": [
