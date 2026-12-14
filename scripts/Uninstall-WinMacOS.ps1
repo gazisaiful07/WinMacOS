@@ -23,7 +23,7 @@ $links=Join-Path $programs 'WinMacOS'
 if (Test-Path -LiteralPath $links -PathType Container) {
     $shell=New-Object -ComObject WScript.Shell
     try {
-        foreach ($name in @('Settings','Companion','Uninstall')) {
+        foreach ($name in @('Settings','Companion','Finder','Uninstall')) {
             $path=Join-Path $links "$name.lnk"
             if (Test-Path -LiteralPath $path -PathType Leaf) {
                 $shortcut=$shell.CreateShortcut($path)
