@@ -127,10 +127,10 @@ namespace WinMacOS {
                <StackPanel Width="112">
                  <Grid Width="66" Height="66" HorizontalAlignment="Center">
                    <Border Background="#457CA2D9" CornerRadius="16">
-                     <TextBlock Text="{Binding Initial}" FontSize="30" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                      <Border.Style><Style TargetType="Border"><Style.Triggers>
                        <DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                      </Style.Triggers></Style></Border.Style>
+                     <TextBlock Text="{Binding Initial}" FontSize="30" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                    </Border>
                    <Image Source="{Binding Icon}" Stretch="Uniform" SnapsToDevicePixels="True"/>
                  </Grid>
@@ -149,7 +149,7 @@ namespace WinMacOS {
  </Grid>
 </Window>
 '@
-$reader=New-Object System.Xml.XmlNodeReader $xaml
+$reader=[System.Xml.XmlNodeReader]::new($xaml)
 try { $window=[Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
 $ui=@{}
 foreach ($name in 'Wallpaper','Tint','Content','Search','Hint','Dismiss','Apps','Count') {
@@ -157,7 +157,7 @@ foreach ($name in 'Wallpaper','Tint','Content','Search','Hint','Dismiss','Apps',
     if ($null -eq $ui[$name]) { throw "Missing Launchpad control: $name" }
 }
 if ($ValidateOnly) { Write-Host 'Launchpad XAML and Shell helper loaded. No desktop changes.'; return }
-$mutex=New-Object Threading.Mutex($false,'Local\WinMacOS.FullscreenLaunchpad')
+$mutex=[Threading.Mutex]::new($false,'Local\WinMacOS.FullscreenLaunchpad')
 $owned=$false
 try {
     try { $owned=$mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $owned=$true }
