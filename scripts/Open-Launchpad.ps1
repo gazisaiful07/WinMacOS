@@ -335,8 +335,8 @@ try {
     }
     function Show-ResidentLaunchpad {
         if ($state.Closing) { return }
-        $ui.Search.Text=''
-        Show-LaunchpadPage 0
+        if ($ui.Search.Text.Length) { $ui.Search.Text='' }
+        elseif ($state.Page -ne 0) { Show-LaunchpadPage 0 }
         $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$null)
         $ui.Content.Opacity=0
         $window.Show()
@@ -344,9 +344,11 @@ try {
     }
     Refresh-Launchpad
     if ($Resident) {
-        $window.Add_Closing({
-            param($sender,$e)
-            if (-not $state.Stopping) { $e.Cancel=$true; Close-Launchpad }
+        # The normal red button and Escape hide the resident window.
+        # An OS-level close (Alt+F4) exits cleanly; the hotkey restarts it if needed.
+        $window.Add_Closed({
+            if ($null -ne $timer) { $timer.Stop() }
+            [Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvokeShutdown([Windows.Threading.DispatcherPriority]::Normal)
         })
         $timer=[Windows.Threading.DispatcherTimer]::new()
         $timer.Interval=[TimeSpan]::FromMilliseconds(40)
