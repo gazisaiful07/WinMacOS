@@ -14,3 +14,6 @@ $tokens=$null;$errors=$null
 [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'scripts/Set-SeelenDesktop.ps1'),[ref]$tokens,[ref]$errors)
 if ($errors.Count) { throw ($errors | Out-String) }
 Write-Host 'Seelen preset transformation, unrelated settings and schema checks passed. No live Seelen process tested.'
+
+[void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'scripts/Apply-Desktop.ps1'),[ref]$tokens,[ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
