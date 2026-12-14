@@ -15,6 +15,8 @@ foreach ($name in @('Tabs','SearchTab','AppsTab','ControlTab','NotificationTab',
     $c[$name]=$window.FindName($name)
     if ($null -eq $c[$name]) { throw "Missing companion control $name" }
 }
+. (Join-Path $PSScriptRoot 'Window-Chrome.ps1')
+Add-WinMacWindowChrome $window
 if ($ValidateOnly) { Write-Host 'Companion WPF and audio code loaded. No audio changes or app launches.'; return }
 $catalog=@(Get-CompanionCatalog)
 $build=[int](Get-CimInstance Win32_OperatingSystem).BuildNumber
