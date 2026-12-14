@@ -1,6 +1,10 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param([ValidateSet('Spotlight','Launchpad','ControlCenter','Notifications')][string]$Mode='Spotlight',[switch]$ValidateOnly)
+if ($Mode -eq 'Launchpad' -and -not $ValidateOnly) {
+    $launcher=Join-Path $PSScriptRoot 'Open-Launchpad.ps1'
+    if (Test-Path -LiteralPath $launcher -PathType Leaf) { & $launcher; return }
+}
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
