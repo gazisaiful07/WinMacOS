@@ -153,7 +153,7 @@ namespace WinMacOS {
            <DataTemplate>
              <Button Style="{StaticResource Tile}" Tag="{Binding Target}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
                <StackPanel Width="140">
-                 <Grid Width="88" Height="88" HorizontalAlignment="Center">
+                 <Grid Width="72" Height="72" HorizontalAlignment="Center">
                    <Border Background="#457CA2D9" CornerRadius="16">
                      <Border.Style><Style TargetType="Border"><Style.Triggers>
                        <DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
