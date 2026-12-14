@@ -13,3 +13,9 @@ try {
 }finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force}}
 powershell.exe -NoLogo -NoProfile -STA -File (Join-Path $root 'scripts/Open-Finder.ps1') -ValidateOnly
 if($LASTEXITCODE -ne 0){throw 'Finder WPF validation failed'}
+
+foreach($file in @('Set-AppearanceSchedule.ps1','Sync-Appearance.ps1')) {
+ $tokens=$null;$errors=$null
+ [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root "scripts/$file"),[ref]$tokens,[ref]$errors)
+ if($errors.Count){throw ($errors | Out-String)}
+}
