@@ -44,6 +44,9 @@ jobs:
       - name: Validate Seelen layout presets
         shell: powershell
         run: ./tests/Test-SeelenPreset.ps1
+      - name: Validate Finder catalog and WPF
+        shell: powershell
+        run: ./tests/Test-Finder.ps1
   package:
     needs: validate
     runs-on: windows-2022
