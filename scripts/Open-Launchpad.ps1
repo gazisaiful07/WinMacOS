@@ -1,0 +1,244 @@
+#Requires -Version 5.1
+[CmdletBinding()]
+param([switch]$ValidateOnly)
+$ErrorActionPreference = 'Stop'
+if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') { throw 'Launch with Windows PowerShell -STA.' }
+Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
+if (-not ('WinMacOS.LaunchpadShell' -as [type])) {
+    Add-Type -ReferencedAssemblies @([Windows.Media.Imaging.BitmapSource].Assembly.Location,[Windows.Int32Rect].Assembly.Location) -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
+namespace WinMacOS {
+    public static class LaunchpadShell {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct SIZE { public int cx, cy; }
+        [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IShellItemImageFactory {
+            [PreserveSig] int GetImage(SIZE size, uint flags, out IntPtr bitmap);
+        }
+        [DllImport("shell32.dll", CharSet=CharSet.Unicode, PreserveSig=true)]
+        private static extern int SHCreateItemFromParsingName(string path, IntPtr bind, ref Guid iid,
+            [MarshalAs(UnmanagedType.Interface)] out IShellItemImageFactory factory);
+        [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr h);
+        [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+        private static extern bool SystemParametersInfo(uint action, uint length, StringBuilder buffer, uint flags);
+        public static string Wallpaper() {
+            var path = new StringBuilder(32768);
+            return SystemParametersInfo(0x73, (uint)path.Capacity, path, 0) ? path.ToString() : "";
+        }
+        public static BitmapSource Icon(string target) {
+            IShellItemImageFactory factory = null;
+            IntPtr bmp = IntPtr.Zero;
+            try {
+                Guid id = typeof(IShellItemImageFactory).GUID;
+                if (SHCreateItemFromParsingName(target, IntPtr.Zero, ref id, out factory) < 0 || factory == null) return null;
+                // SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK, never ask for document thumbnails.
+                if (factory.GetImage(new SIZE { cx=128, cy=128 }, 0x5, out bmp) < 0 || bmp == IntPtr.Zero) return null;
+                var image = Imaging.CreateBitmapSourceFromHBitmap(bmp, IntPtr.Zero, Int32Rect.Empty,
+                    BitmapSizeOptions.FromEmptyOptions());
+                image.Freeze();
+                return image;
+            } catch { return null; }
+            finally {
+                if (bmp != IntPtr.Zero) DeleteObject(bmp);
+                if (factory != null) Marshal.ReleaseComObject(factory);
+            }
+        }
+    }
+}
+'@
+}
+[xml]$xaml = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="WinMacOS Launchpad" WindowStyle="None" ResizeMode="NoResize"
+ WindowStartupLocation="Manual" ShowInTaskbar="False" Topmost="True"
+ Background="#172538" FontFamily="Segoe UI" UseLayoutRounding="True"
+ TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+   <Style TargetType="Button" x:Key="Tile">
+     <Setter Property="Background" Value="Transparent"/>
+     <Setter Property="Foreground" Value="White"/>
+     <Setter Property="BorderThickness" Value="0"/>
+     <Setter Property="Width" Value="124"/>
+     <Setter Property="Height" Value="120"/>
+     <Setter Property="Margin" Value="3"/>
+     <Setter Property="Cursor" Value="Hand"/>
+     <Setter Property="Template">
+       <Setter.Value>
+         <ControlTemplate TargetType="Button">
+           <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="18"
+                   BorderThickness="1" BorderBrush="Transparent" Padding="5">
+             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+           </Border>
+           <ControlTemplate.Triggers>
+             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#35FFFFFF"/></Trigger>
+             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#CCFFFFFF"/></Trigger>
+             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".65"/></Trigger>
+           </ControlTemplate.Triggers>
+         </ControlTemplate>
+       </Setter.Value>
+     </Setter>
+   </Style>
+ </Window.Resources>
+ <Grid ClipToBounds="True">
+   <Grid.Background>
+     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+       <GradientStop Color="#253C63" Offset="0"/><GradientStop Color="#6C527F" Offset=".48"/><GradientStop Color="#142C41" Offset="1"/>
+     </LinearGradientBrush>
+   </Grid.Background>
+   <Image x:Name="Wallpaper" Stretch="UniformToFill" IsHitTestVisible="False" RenderTransformOrigin=".5,.5">
+     <Image.RenderTransform><ScaleTransform ScaleX="1.07" ScaleY="1.07"/></Image.RenderTransform>
+     <Image.Effect><BlurEffect Radius="32" RenderingBias="Performance"/></Image.Effect>
+   </Image>
+   <Border x:Name="Tint" Background="#860C1224" IsHitTestVisible="False"/>
+   <Grid x:Name="Content" Margin="36,32,36,22" Opacity="0">
+     <Grid.RowDefinitions>
+       <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+     </Grid.RowDefinitions>
+     <Grid Grid.Row="0" Margin="0,0,0,20">
+       <StackPanel HorizontalAlignment="Center" Width="310">
+         <Border x:Name="SearchSurface" CornerRadius="17" BorderBrush="#66FFFFFF" BorderThickness="1" Background="#36FFFFFF" Padding="13,8">
+           <DockPanel>
+             <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="17" VerticalAlignment="Center" Margin="0,0,10,0"/>
+             <Grid>
+               <TextBlock x:Name="Hint" Text="Search apps" Foreground="#BBFFFFFF" VerticalAlignment="Center" IsHitTestVisible="False" FontSize="15"/>
+               <TextBox x:Name="Search" FontSize="15" Background="Transparent" Foreground="White" CaretBrush="White" BorderThickness="0" Padding="0" AutomationProperties.Name="Search apps"/>
+             </Grid>
+           </DockPanel>
+         </Border>
+       </StackPanel>
+       <Button x:Name="Dismiss" Content="&#x2715;" HorizontalAlignment="Right" VerticalAlignment="Center"
+         Width="40" Height="40" Background="#36FFFFFF" Foreground="White" BorderBrush="#60FFFFFF"
+         FontSize="16" AutomationProperties.Name="Close Launchpad"/>
+     </Grid>
+     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+       <ItemsControl x:Name="Apps" HorizontalAlignment="Stretch" MaxWidth="1300">
+         <ItemsControl.ItemsPanel>
+           <ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center"/></ItemsPanelTemplate>
+         </ItemsControl.ItemsPanel>
+         <ItemsControl.ItemTemplate>
+           <DataTemplate>
+             <Button Style="{StaticResource Tile}" Tag="{Binding Target}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+               <StackPanel Width="112">
+                 <Grid Width="66" Height="66" HorizontalAlignment="Center">
+                   <Border Background="#457CA2D9" CornerRadius="16">
+                     <TextBlock Text="{Binding Initial}" FontSize="30" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                     <Border.Style><Style TargetType="Border"><Style.Triggers>
+                       <DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                     </Style.Triggers></Style></Border.Style>
+                   </Border>
+                   <Image Source="{Binding Icon}" Stretch="Uniform" SnapsToDevicePixels="True"/>
+                 </Grid>
+                 <TextBlock Text="{Binding Name}" Foreground="White" FontSize="12.5" TextAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="34" Margin="0,9,0,0"/>
+               </StackPanel>
+             </Button>
+           </DataTemplate>
+         </ItemsControl.ItemTemplate>
+       </ItemsControl>
+     </ScrollViewer>
+     <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,12,0,0">
+       <TextBlock x:Name="Count" Foreground="#CCFFFFFF" FontSize="12" TextAlignment="Center"/>
+       <TextBlock Text="Esc to close" Foreground="#99FFFFFF" FontSize="11" Margin="0,5,0,0" TextAlignment="Center"/>
+     </StackPanel>
+   </Grid>
+ </Grid>
+</Window>
+'@
+$reader=New-Object System.Xml.XmlNodeReader $xaml
+try { $window=[Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
+$ui=@{}
+foreach ($name in 'Wallpaper','Tint','Content','Search','Hint','Dismiss','Apps','Count') {
+    $ui[$name]=$window.FindName($name)
+    if ($null -eq $ui[$name]) { throw "Missing Launchpad control: $name" }
+}
+if ($ValidateOnly) { Write-Host 'Launchpad XAML and Shell helper loaded. No desktop changes.'; return }
+$mutex=New-Object Threading.Mutex($false,'Local\WinMacOS.FullscreenLaunchpad')
+$owned=$false
+try {
+    try { $owned=$mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $owned=$true }
+    if (-not $owned) { return }
+    $window.Left=0
+    $window.Top=0
+    $window.Width=[Windows.SystemParameters]::PrimaryScreenWidth
+    $window.Height=[Windows.SystemParameters]::PrimaryScreenHeight
+    $light=(Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction SilentlyContinue).AppsUseLightTheme
+    if ($light -eq 1) { $ui.Tint.Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#6666758A') }
+    if ([Windows.SystemParameters]::HighContrast) {
+        $ui.Tint.Background=[Windows.Media.Brushes]::Black
+    } else {
+        try {
+            $wall=[WinMacOS.LaunchpadShell]::Wallpaper()
+            if (-not (Test-Path -LiteralPath $wall -PathType Leaf)) { $wall=Join-Path $env:APPDATA 'Microsoft\Windows\Themes\TranscodedWallpaper' }
+            if (Test-Path -LiteralPath $wall -PathType Leaf) {
+                $bitmap=New-Object Windows.Media.Imaging.BitmapImage
+                $bitmap.BeginInit()
+                $bitmap.CacheOption=[Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                $bitmap.DecodePixelWidth=1200
+                $bitmap.UriSource=[uri]$wall
+                $bitmap.EndInit()
+                $bitmap.Freeze()
+                $ui.Wallpaper.Source=$bitmap
+            }
+        } catch { Write-Verbose "Wallpaper unavailable: $_" }
+    }
+    $catalog=@(foreach ($app in (Get-StartApps -ErrorAction Stop | Sort-Object Name,AppID -Unique)) {
+        if (-not $app.Name -or -not $app.AppID -or $app.AppID -match '["\r\n]') { continue }
+        $target='shell:AppsFolder\'+$app.AppID
+        $icon=[WinMacOS.LaunchpadShell]::Icon($target)
+        [pscustomobject]@{ Name=[string]$app.Name; Target=$target; Icon=$icon; HasIcon=($null -ne $icon); Initial=$app.Name.Substring(0,1).ToUpperInvariant() }
+    })
+    $state=@{ Target=$null; Closing=$false; Filtered=@() }
+    function Refresh-Launchpad {
+        $query=$ui.Search.Text.Trim()
+        $state.Filtered=@($catalog | Where-Object { $_.Name.IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0 })
+        $ui.Apps.ItemsSource=$state.Filtered
+        $ui.Hint.Visibility=if ($ui.Search.Text.Length -eq 0) { 'Visible' } else { 'Collapsed' }
+        $ui.Count.Text=if ($state.Filtered.Count) { "$($state.Filtered.Count) apps" } else { 'No matching apps' }
+    }
+    function Close-Launchpad([string]$Target) {
+        if ($state.Closing) { return }
+        $state.Closing=$true
+        $state.Target=$Target
+        if (-not [Windows.SystemParameters]::ClientAreaAnimation) { $window.Close(); return }
+        $fade=New-Object Windows.Media.Animation.DoubleAnimation
+        $fade.From=1; $fade.To=0
+        $fade.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(120))
+        $fade.Add_Completed({ $window.Close() })
+        $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
+    }
+    $ui.Search.Add_TextChanged({ Refresh-Launchpad })
+    $ui.Dismiss.Add_Click({ Close-Launchpad })
+    $ui.Apps.AddHandler([Windows.Controls.Primitives.ButtonBase]::ClickEvent,
+        [Windows.RoutedEventHandler]{ param($sender,$e)
+            if ($e.Source -is [Windows.Controls.Button] -and $e.Source.Tag) { Close-Launchpad ([string]$e.Source.Tag) }
+        })
+    $window.Add_PreviewKeyDown({ param($sender,$e)
+        if ($e.Key -eq 'Escape') { $e.Handled=$true; Close-Launchpad }
+        elseif ($e.Key -eq 'Enter' -and $ui.Search.IsKeyboardFocused -and $state.Filtered.Count) {
+            $e.Handled=$true; Close-Launchpad ([string]$state.Filtered[0].Target)
+        }
+    })
+    $window.Add_ContentRendered({
+        [void]$window.Activate()
+        [void]$ui.Search.Focus()
+        if ([Windows.SystemParameters]::ClientAreaAnimation) {
+            $fade=New-Object Windows.Media.Animation.DoubleAnimation
+            $fade.From=0; $fade.To=1
+            $fade.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(180))
+            $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
+        } else { $ui.Content.Opacity=1 }
+    })
+    Refresh-Launchpad
+    [void]$window.ShowDialog()
+    if ($state.Target -and $state.Target -match '^shell:AppsFolder\\[^"\r\n]+$') {
+        Start-Process -FilePath explorer.exe -ArgumentList ('"'+$state.Target+'"')
+    }
+} finally {
+    if ($owned) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
+}
