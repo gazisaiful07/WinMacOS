@@ -3,18 +3,15 @@
 param([switch]$Install)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$packages = @('Seelen.SeelenUI','RamenSoftware.Windhawk','Microsoft.PowerToys')
-$os = Get-CimInstance Win32_OperatingSystem
-if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -notin @(19045,26100,26200)) {
-    throw 'Only Windows 10 22H2 and Windows 11 24H2/25H2 client builds are candidate targets.'
-}
-$arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
-if ($arch -ne 'AMD64') {
-    throw 'This foundation targets x64; ARM64 is not validated.'
+. (Join-Path $PSScriptRoot 'Platform.ps1')
+$info = & (Join-Path $PSScriptRoot 'Get-Compatibility.ps1') | ConvertFrom-Json
+$packages = @(Get-WinMacDependencies $info.CandidateProfile)
+if ($info.CandidateProfile -eq 'win11-26h2-x64-limited') {
+    Write-Warning 'Build 26300 limited preview: Seelen and PowerToys only. Windhawk native mods are not installed or enabled.'
 }
 $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
 if (-not $winget) { throw 'Microsoft App Installer (WinGet) is required.' }
-Write-Host "Detected Windows build $($os.BuildNumber)."
+Write-Host "Detected Windows build $($info.WindowsBuild)."
 Write-Host 'Dependency foundation only; this does not enable mods or apply a theme.'
 foreach ($id in $packages) {
     Write-Host "Package: $id"
