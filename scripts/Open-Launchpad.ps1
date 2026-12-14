@@ -247,7 +247,10 @@ try {
         $query=$ui.Search.Text.Trim()
         $state.Filtered=@($catalog | Where-Object {
             if ($query.Length -gt 0) { $_.Name.IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0 }
-            else { $_.Name -notmatch '(?i)^(documentation|license|learn more|install notes|readme|configuring your system|avro keyboard on the web)$|\b(help|manual|guide|release notes|readme|uninstall)
+            else { $_.Name -notmatch '(?i)^(documentation|license|learn more|install notes|readme|configuring your system|avro keyboard on the web)$|\b(help|manual|guide|release notes|readme|uninstall)$' }
+        })
+        $ui.Hint.Visibility=if ($ui.Search.Text.Length -eq 0) { 'Visible' } else { 'Collapsed' }
+        Show-LaunchpadPage 0
     }
     function Close-Launchpad([string]$Target) {
         if ($state.Closing) { return }
@@ -281,53 +284,6 @@ try {
         elseif ($e.Key -eq 'PageUp') { $e.Handled=$true; Show-LaunchpadPage ($state.Page-1) }
         elseif ($e.Key -eq 'Enter' -and $ui.Search.IsKeyboardFocused -and $state.Filtered.Count) {
             $e.Handled=$true; Close-Launchpad ([string]$state.Filtered[$state.Page*$state.PageSize].Target)
-        }
-    })
-    $window.Add_ContentRendered({
-        [void]$window.Activate()
-        [void]$ui.Search.Focus()
-        if ([Windows.SystemParameters]::ClientAreaAnimation) {
-            $fade=New-Object Windows.Media.Animation.DoubleAnimation
-            $fade.From=0; $fade.To=1
-            $fade.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(180))
-            $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
-        } else { $ui.Content.Opacity=1 }
-    })
-    Refresh-Launchpad
-    [void]$window.ShowDialog()
-    if ($state.Target -and $state.Target -match '^shell:AppsFolder\\[^"\r\n]+$') {
-        Start-Process -FilePath explorer.exe -ArgumentList ('"'+$state.Target+'"')
-    }
-} finally {
-    if ($owned) { $mutex.ReleaseMutex() }
-    $mutex.Dispose()
-}
- }
-        })
-        $ui.Hint.Visibility=if ($ui.Search.Text.Length -eq 0) { 'Visible' } else { 'Collapsed' }
-        Show-LaunchpadPage 0
-    }
-    function Close-Launchpad([string]$Target) {
-        if ($state.Closing) { return }
-        $state.Closing=$true
-        $state.Target=$Target
-        if (-not [Windows.SystemParameters]::ClientAreaAnimation) { $window.Close(); return }
-        $fade=New-Object Windows.Media.Animation.DoubleAnimation
-        $fade.From=1; $fade.To=0
-        $fade.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(120))
-        $fade.Add_Completed({ $window.Close() })
-        $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
-    }
-    $ui.Search.Add_TextChanged({ Refresh-Launchpad })
-    $ui.Dismiss.Add_Click({ Close-Launchpad })
-    $ui.Apps.AddHandler([Windows.Controls.Primitives.ButtonBase]::ClickEvent,
-        [Windows.RoutedEventHandler]{ param($sender,$e)
-            if ($e.Source -is [Windows.Controls.Button] -and $e.Source.Tag) { Close-Launchpad ([string]$e.Source.Tag) }
-        })
-    $window.Add_PreviewKeyDown({ param($sender,$e)
-        if ($e.Key -eq 'Escape') { $e.Handled=$true; Close-Launchpad }
-        elseif ($e.Key -eq 'Enter' -and $ui.Search.IsKeyboardFocused -and $state.Filtered.Count) {
-            $e.Handled=$true; Close-Launchpad ([string]$state.Filtered[0].Target)
         }
     })
     $window.Add_ContentRendered({
