@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 [CmdletBinding()]
-param([switch]$InstallDependencies,[switch]$PlanOnly)
+param([switch]$InstallDependencies,[switch]$PlanOnly,[switch]$EnableSpotlightHotkey)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
@@ -51,6 +51,7 @@ try {
             $shortcut.TargetPath=Join-Path $app "$name.bat"
             $shortcut.WorkingDirectory=$app
             $shortcut.Description="WinMacOS $name (development)"
+            if ($name -eq 'Companion' -and $EnableSpotlightHotkey) { $shortcut.Hotkey='CTRL+ALT+F12' }
             $shortcut.Save()
         }
     } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
