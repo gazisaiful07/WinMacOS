@@ -8,6 +8,7 @@ $app=Join-Path $base 'App'
 $marker=Join-Path $app '.winmacos-install.json'
 $state=Join-Path $base 'original-theme-path.txt'
 $appearance=Join-Path $base 'appearance-backup.clixml'
+& (Join-Path $PSScriptRoot 'Set-AppearanceSchedule.ps1') -Mode Disable
 if (-not $SkipThemeRestore) {
     & (Join-Path $PSScriptRoot 'Apply-Desktop.ps1') -Mode Restore
 }
