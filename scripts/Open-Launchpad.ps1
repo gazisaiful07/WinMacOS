@@ -64,9 +64,9 @@ namespace WinMacOS {
      <Setter Property="Background" Value="Transparent"/>
      <Setter Property="Foreground" Value="White"/>
      <Setter Property="BorderThickness" Value="0"/>
-     <Setter Property="Width" Value="124"/>
-     <Setter Property="Height" Value="120"/>
-     <Setter Property="Margin" Value="3"/>
+     <Setter Property="Width" Value="150"/>
+     <Setter Property="Height" Value="132"/>
+     <Setter Property="Margin" Value="4"/>
      <Setter Property="Cursor" Value="Hand"/>
      <Setter Property="Template">
        <Setter.Value>
@@ -83,6 +83,34 @@ namespace WinMacOS {
          </ControlTemplate>
        </Setter.Value>
      </Setter>
+   </Style>
+   <Style x:Key="PageDot" TargetType="Button">
+     <Setter Property="Width" Value="24"/><Setter Property="Height" Value="30"/>
+     <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+     <Setter Property="Cursor" Value="Hand"/>
+     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+       <Grid Background="Transparent">
+         <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#70FFFFFF"/>
+       </Grid>
+       <ControlTemplate.Triggers>
+         <DataTrigger Binding="{Binding Active}" Value="True"><Setter TargetName="Dot" Property="Fill" Value="White"/><Setter TargetName="Dot" Property="Width" Value="11"/><Setter TargetName="Dot" Property="Height" Value="11"/></DataTrigger>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dot" Property="Fill" Value="White"/></Trigger>
+         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Dot" Property="Stroke" Value="#80C9FF"/><Setter TargetName="Dot" Property="StrokeThickness" Value="2"/></Trigger>
+       </ControlTemplate.Triggers>
+     </ControlTemplate></Setter.Value></Setter>
+   </Style>
+   <Style x:Key="PageArrow" TargetType="Button">
+     <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="White"/>
+     <Setter Property="BorderThickness" Value="0"/><Setter Property="FontSize" Value="20"/>
+     <Setter Property="Width" Value="38"/><Setter Property="Height" Value="30"/><Setter Property="Cursor" Value="Hand"/>
+     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+       <Border x:Name="Surface" Background="Transparent" CornerRadius="12"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+       <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#35FFFFFF"/></Trigger>
+         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".25"/></Trigger>
+         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="Background" Value="#35FFFFFF"/></Trigger>
+       </ControlTemplate.Triggers>
+     </ControlTemplate></Setter.Value></Setter>
    </Style>
  </Window.Resources>
  <Grid ClipToBounds="True">
@@ -101,7 +129,7 @@ namespace WinMacOS {
        <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
      </Grid.RowDefinitions>
      <Grid Grid.Row="0" Margin="0,0,0,20">
-       <StackPanel HorizontalAlignment="Center" Width="310">
+       <StackPanel HorizontalAlignment="Center" Width="340">
          <Border x:Name="SearchSurface" CornerRadius="17" BorderBrush="#66FFFFFF" BorderThickness="1" Background="#36FFFFFF" Padding="13,8">
            <DockPanel>
              <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="17" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -116,16 +144,16 @@ namespace WinMacOS {
          Width="40" Height="40" Background="#36FFFFFF" Foreground="White" BorderBrush="#60FFFFFF"
          FontSize="16" AutomationProperties.Name="Close Launchpad"/>
      </Grid>
-     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
-       <ItemsControl x:Name="Apps" HorizontalAlignment="Stretch" MaxWidth="1300">
+     <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="Both" MaxWidth="1340" HorizontalAlignment="Center" VerticalAlignment="Center">
+       <ItemsControl x:Name="Apps" Width="1106" Height="700" HorizontalAlignment="Center">
          <ItemsControl.ItemsPanel>
-           <ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center"/></ItemsPanelTemplate>
+           <ItemsPanelTemplate><UniformGrid Columns="7" Rows="5"/></ItemsPanelTemplate>
          </ItemsControl.ItemsPanel>
          <ItemsControl.ItemTemplate>
            <DataTemplate>
              <Button Style="{StaticResource Tile}" Tag="{Binding Target}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
-               <StackPanel Width="112">
-                 <Grid Width="66" Height="66" HorizontalAlignment="Center">
+               <StackPanel Width="140">
+                 <Grid Width="88" Height="88" HorizontalAlignment="Center">
                    <Border Background="#457CA2D9" CornerRadius="16">
                      <Border.Style><Style TargetType="Border"><Style.Triggers>
                        <DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
@@ -134,14 +162,24 @@ namespace WinMacOS {
                    </Border>
                    <Image Source="{Binding Icon}" Stretch="Uniform" SnapsToDevicePixels="True"/>
                  </Grid>
-                 <TextBlock Text="{Binding Name}" Foreground="White" FontSize="12.5" TextAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="34" Margin="0,9,0,0"/>
+                 <TextBlock Text="{Binding Name}" Foreground="White" FontSize="14" TextAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="34" Margin="0,9,0,0"/>
                </StackPanel>
              </Button>
            </DataTemplate>
          </ItemsControl.ItemTemplate>
        </ItemsControl>
-     </ScrollViewer>
-     <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,12,0,0">
+     </Viewbox>
+     <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,8,0,0">
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+         <Button x:Name="Previous" Content="&#x2039;" Style="{StaticResource PageArrow}" AutomationProperties.Name="Previous page"/>
+         <ItemsControl x:Name="Pages">
+           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+           <ItemsControl.ItemTemplate><DataTemplate>
+             <Button Style="{StaticResource PageDot}" Tag="{Binding Index}" AutomationProperties.Name="{Binding Label}" ToolTip="{Binding Label}"/>
+           </DataTemplate></ItemsControl.ItemTemplate>
+         </ItemsControl>
+         <Button x:Name="Next" Content="&#x203A;" Style="{StaticResource PageArrow}" AutomationProperties.Name="Next page"/>
+       </StackPanel>
        <TextBlock x:Name="Count" Foreground="#CCFFFFFF" FontSize="12" TextAlignment="Center"/>
        <TextBlock Text="Esc to close" Foreground="#99FFFFFF" FontSize="11" Margin="0,5,0,0" TextAlignment="Center"/>
      </StackPanel>
@@ -152,7 +190,7 @@ namespace WinMacOS {
 $reader=[System.Xml.XmlNodeReader]::new($xaml)
 try { $window=[Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
 $ui=@{}
-foreach ($name in 'Wallpaper','Tint','Content','Search','Hint','Dismiss','Apps','Count') {
+foreach ($name in 'Wallpaper','Tint','Content','Search','Hint','Dismiss','Apps','Count','Pages','Previous','Next') {
     $ui[$name]=$window.FindName($name)
     if ($null -eq $ui[$name]) { throw "Missing Launchpad control: $name" }
 }
@@ -192,13 +230,82 @@ try {
         $icon=[WinMacOS.LaunchpadShell]::Icon($target)
         [pscustomobject]@{ Name=[string]$app.Name; Target=$target; Icon=$icon; HasIcon=($null -ne $icon); Initial=$app.Name.Substring(0,1).ToUpperInvariant() }
     })
-    $state=@{ Target=$null; Closing=$false; Filtered=@() }
+    # Keep help/manual/document shortcuts searchable, but omit them from the default pages.
+    $state=@{ Target=$null; Closing=$false; Filtered=@(); Page=0; PageSize=35; PageCount=1 }
+    function Show-LaunchpadPage([int]$Index) {
+        $state.PageCount=[Math]::Max(1,[int][Math]::Ceiling($state.Filtered.Count / [double]$state.PageSize))
+        $state.Page=[Math]::Min($state.PageCount-1,[Math]::Max(0,$Index))
+        $ui.Apps.ItemsSource=@($state.Filtered | Select-Object -Skip ($state.Page*$state.PageSize) -First $state.PageSize)
+        $ui.Pages.ItemsSource=@(for ($i=0; $i -lt $state.PageCount; $i++) {
+            [pscustomobject]@{ Index=$i; Active=($i -eq $state.Page); Label="Page $($i+1)" }
+        })
+        $ui.Previous.IsEnabled=($state.Page -gt 0)
+        $ui.Next.IsEnabled=($state.Page -lt ($state.PageCount-1))
+        $ui.Count.Text=if ($state.Filtered.Count) { "Page $($state.Page+1) of $($state.PageCount)  |  $($state.Filtered.Count) apps" } else { 'No matching apps' }
+    }
     function Refresh-Launchpad {
         $query=$ui.Search.Text.Trim()
-        $state.Filtered=@($catalog | Where-Object { $_.Name.IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0 })
-        $ui.Apps.ItemsSource=$state.Filtered
+        $state.Filtered=@($catalog | Where-Object {
+            if ($query.Length -gt 0) { $_.Name.IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0 }
+            else { $_.Name -notmatch '(?i)^(documentation|license|learn more|install notes|readme|configuring your system|avro keyboard on the web)$|\b(help|manual|guide|release notes|readme|uninstall)
+    }
+    function Close-Launchpad([string]$Target) {
+        if ($state.Closing) { return }
+        $state.Closing=$true
+        $state.Target=$Target
+        if (-not [Windows.SystemParameters]::ClientAreaAnimation) { $window.Close(); return }
+        $fade=New-Object Windows.Media.Animation.DoubleAnimation
+        $fade.From=1; $fade.To=0
+        $fade.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(120))
+        $fade.Add_Completed({ $window.Close() })
+        $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
+    }
+    $ui.Search.Add_TextChanged({ Refresh-Launchpad })
+    $ui.Dismiss.Add_Click({ Close-Launchpad })
+    $ui.Previous.Add_Click({ Show-LaunchpadPage ($state.Page-1) })
+    $ui.Next.Add_Click({ Show-LaunchpadPage ($state.Page+1) })
+    $ui.Pages.AddHandler([Windows.Controls.Primitives.ButtonBase]::ClickEvent,
+        [Windows.RoutedEventHandler]{ param($sender,$e)
+            if ($e.Source -is [Windows.Controls.Button] -and $null -ne $e.Source.Tag) { Show-LaunchpadPage ([int]$e.Source.Tag) }
+        })
+    $window.Add_PreviewMouseWheel({ param($sender,$e)
+        if ($e.Delta -ne 0) { Show-LaunchpadPage ($state.Page-[Math]::Sign($e.Delta)); $e.Handled=$true }
+    })
+    $ui.Apps.AddHandler([Windows.Controls.Primitives.ButtonBase]::ClickEvent,
+        [Windows.RoutedEventHandler]{ param($sender,$e)
+            if ($e.Source -is [Windows.Controls.Button] -and $e.Source.Tag) { Close-Launchpad ([string]$e.Source.Tag) }
+        })
+    $window.Add_PreviewKeyDown({ param($sender,$e)
+        if ($e.Key -eq 'Escape') { $e.Handled=$true; Close-Launchpad }
+        elseif ($e.Key -eq 'PageDown') { $e.Handled=$true; Show-LaunchpadPage ($state.Page+1) }
+        elseif ($e.Key -eq 'PageUp') { $e.Handled=$true; Show-LaunchpadPage ($state.Page-1) }
+        elseif ($e.Key -eq 'Enter' -and $ui.Search.IsKeyboardFocused -and $state.Filtered.Count) {
+            $e.Handled=$true; Close-Launchpad ([string]$state.Filtered[$state.Page*$state.PageSize].Target)
+        }
+    })
+    $window.Add_ContentRendered({
+        [void]$window.Activate()
+        [void]$ui.Search.Focus()
+        if ([Windows.SystemParameters]::ClientAreaAnimation) {
+            $fade=New-Object Windows.Media.Animation.DoubleAnimation
+            $fade.From=0; $fade.To=1
+            $fade.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(180))
+            $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
+        } else { $ui.Content.Opacity=1 }
+    })
+    Refresh-Launchpad
+    [void]$window.ShowDialog()
+    if ($state.Target -and $state.Target -match '^shell:AppsFolder\\[^"\r\n]+$') {
+        Start-Process -FilePath explorer.exe -ArgumentList ('"'+$state.Target+'"')
+    }
+} finally {
+    if ($owned) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
+}
+ }
+        })
         $ui.Hint.Visibility=if ($ui.Search.Text.Length -eq 0) { 'Visible' } else { 'Collapsed' }
-        $ui.Count.Text=if ($state.Filtered.Count) { "$($state.Filtered.Count) apps" } else { 'No matching apps' }
+        Show-LaunchpadPage 0
     }
     function Close-Launchpad([string]$Target) {
         if ($state.Closing) { return }
