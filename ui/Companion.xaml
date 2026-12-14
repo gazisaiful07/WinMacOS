@@ -36,9 +36,18 @@
      <Slider x:Name="Volume" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Master volume percentage" Margin="0,5,0,10"/>
      <WrapPanel><Button x:Name="SetVolume" Content="Set volume"/><Button x:Name="Mute" Content="Toggle mute"/><Button x:Name="RefreshAudio" Content="Refresh"/></WrapPanel>
      <Separator Margin="0,12"/>
+     <TextBlock Text="Display brightness" FontSize="19" FontWeight="SemiBold"/>
+     <TextBlock x:Name="BrightnessState" Text="Check supported internal display." Margin="0,5,0,7" TextWrapping="Wrap"/>
+     <Slider x:Name="Brightness" Minimum="10" Maximum="100" Value="50" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Brightness percentage" Margin="0,5,0,10"/>
+     <WrapPanel><Button x:Name="SetBrightness" Content="Set brightness" IsEnabled="False"/><Button x:Name="RefreshBrightness" Content="Detect / refresh"/></WrapPanel>
+     <Separator Margin="0,12"/>
+     <TextBlock Text="Appearance and lock screen" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,9"/>
+     <WrapPanel><Button x:Name="MotionEnable" Content="Enable window motion"/><Button x:Name="MotionReduce" Content="Reduce motion"/><Button x:Name="MotionRestore" Content="Restore motion"/><Button x:Name="LockScreen" Content="Lock screen appearance"/></WrapPanel>
+     <TextBlock Text="Native Windows animation preferences only. The lock screen remains Windows security UI." TextWrapping="Wrap" Foreground="#FF62728A"/>
+     <Separator Margin="0,12"/>
      <TextBlock Text="System settings" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,10"/>
      <WrapPanel><Button x:Name="Wifi" Content="Wi-Fi"/><Button x:Name="Bluetooth" Content="Bluetooth"/><Button x:Name="Display" Content="Display / brightness"/><Button x:Name="Sound" Content="Sound"/><Button x:Name="Power" Content="Power"/><Button x:Name="Focus" Content="Focus settings"/></WrapPanel>
-     <TextBlock Text="Network, display and focus controls open the real Windows settings pages; they are not simulated toggles." TextWrapping="Wrap" Foreground="#FF62728A"/>
+     <TextBlock Text="Network and focus controls open real Windows settings. Direct brightness is supported only on compatible displays." TextWrapping="Wrap" Foreground="#FF62728A"/>
     </StackPanel></ScrollViewer>
    </TabItem>
    <TabItem x:Name="NotificationTab" Header="Notifications">
