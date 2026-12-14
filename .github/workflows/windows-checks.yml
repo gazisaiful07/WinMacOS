@@ -41,6 +41,9 @@ jobs:
       - name: Validate desktop extras
         shell: powershell
         run: ./tests/Test-DesktopExtras.ps1
+      - name: Validate Seelen layout presets
+        shell: powershell
+        run: ./tests/Test-SeelenPreset.ps1
   package:
     needs: validate
     runs-on: windows-2022
