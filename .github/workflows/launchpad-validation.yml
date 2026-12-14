@@ -1,0 +1,17 @@
+name: Launchpad validation
+on:
+  push:
+    paths:
+      - 'scripts/Open-Launchpad.ps1'
+      - '.github/workflows/launchpad-validation.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile shell icon helper and load WPF
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -STA -File scripts/Open-Launchpad.ps1 -ValidateOnly
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
