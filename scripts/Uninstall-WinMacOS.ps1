@@ -9,6 +9,7 @@ $marker=Join-Path $app '.winmacos-install.json'
 $state=Join-Path $base 'original-theme-path.txt'
 $appearance=Join-Path $base 'appearance-backup.clixml'
 if (-not $SkipThemeRestore) {
+    if (Test-Path -LiteralPath (Join-Path $base 'motion-original.txt')) { & (Join-Path $PSScriptRoot 'Set-WindowMotion.ps1') -Mode Restore }
     if (Test-Path -LiteralPath $state -PathType Leaf) {
         & (Join-Path $PSScriptRoot 'Apply-NativeTheme.ps1') -Mode Restore
         Write-Host 'Verify that the original theme is active before removing the app.'
