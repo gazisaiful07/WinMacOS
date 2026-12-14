@@ -140,9 +140,24 @@ namespace WinMacOS {
            </DockPanel>
          </Border>
        </StackPanel>
-       <Button x:Name="Dismiss" Content="&#x2715;" HorizontalAlignment="Right" VerticalAlignment="Center"
-         Width="40" Height="40" Background="#36FFFFFF" Foreground="White" BorderBrush="#60FFFFFF"
-         FontSize="16" AutomationProperties.Name="Close Launchpad"/>
+       <Button x:Name="Dismiss" HorizontalAlignment="Left" VerticalAlignment="Center"
+         Width="18" Height="18" Cursor="Hand" AutomationProperties.Name="Close Launchpad" ToolTip="Close (Esc)">
+         <Button.Template>
+           <ControlTemplate TargetType="Button">
+             <Grid Background="Transparent">
+               <Ellipse x:Name="Circle" Fill="#FF5F57" Stroke="#32000000" StrokeThickness="1"/>
+               <Path x:Name="Cross" Data="M 5,5 L 13,13 M 13,5 L 5,13" Stroke="#801C16"
+                     StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                     Visibility="Collapsed" IsHitTestVisible="False"/>
+             </Grid>
+             <ControlTemplate.Triggers>
+               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cross" Property="Visibility" Value="Visible"/></Trigger>
+               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Cross" Property="Visibility" Value="Visible"/><Setter TargetName="Circle" Property="Stroke" Value="White"/></Trigger>
+               <Trigger Property="IsPressed" Value="True"><Setter TargetName="Circle" Property="Fill" Value="#D94740"/></Trigger>
+             </ControlTemplate.Triggers>
+           </ControlTemplate>
+         </Button.Template>
+       </Button>
      </Grid>
      <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="Both" MaxWidth="1340" HorizontalAlignment="Center" VerticalAlignment="Center">
        <ItemsControl x:Name="Apps" Width="1106" Height="700" HorizontalAlignment="Center">
