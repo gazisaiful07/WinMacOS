@@ -18,6 +18,7 @@ if ($Mode -eq 'Status') {
  return
 }
 if ($Mode -eq 'Restore') {
+ & (Join-Path $PSScriptRoot 'Set-AppearanceSchedule.ps1') -Mode Disable
  $failures=New-Object 'System.Collections.Generic.List[string]'
  if (Test-Path -LiteralPath $layoutBackup) {
     try { & $layoutScript -Mode Restore } catch { $failures.Add("Layout: $($_.Exception.Message)") }
