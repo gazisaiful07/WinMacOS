@@ -52,7 +52,7 @@
             <TextBlock Style="{StaticResource Description}" Text="Install the free upstream dependencies explicitly. Start Seelen UI before loading the session theme. Use only one dock at a time."/>
             <WrapPanel><Button x:Name="Dependencies" Content="Install dependencies"/><Button x:Name="SeelenLoad" Content="Load Glass theme"/><Button x:Name="SeelenUnload" Content="Unload Glass theme"/></WrapPanel>
             <TextBlock Style="{StaticResource Description}" Text="Exit Seelen from its tray before applying or restoring the layout. Only one dock may be enabled. Restart Seelen and select the Glass theme afterward."/>
-            <WrapPanel><Button x:Name="LayoutPreview" Content="Preview desktop layout"/><Button x:Name="LayoutApply" Content="Apply desktop layout"/><Button x:Name="LayoutRestore" Content="Restore Seelen layout"/></WrapPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Combined desktop preset"/><WrapPanel><Button x:Name="DesktopLight" Content="Apply desktop - Light"/><Button x:Name="DesktopDark" Content="Apply desktop - Dark"/><Button x:Name="DesktopRestore" Content="Restore desktop"/></WrapPanel><WrapPanel><Button x:Name="LayoutPreview" Content="Preview desktop layout"/><Button x:Name="LayoutApply" Content="Apply desktop layout"/><Button x:Name="LayoutRestore" Content="Restore Seelen layout"/></WrapPanel>
           </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}">
