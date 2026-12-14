@@ -6,8 +6,8 @@ $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $plan=[ordered]@{
     directories=@('scripts','src','ui','profiles','themes','docs')
-    files=@('Settings.bat','Companion.bat','Restore-Appearance.bat','Uninstall.bat','README.md','LICENSE','THIRD-PARTY.md')
-    shortcuts=@('Settings','Companion','Uninstall')
+    files=@('Settings.bat','Companion.bat','Finder.bat','Restore-Appearance.bat','Uninstall.bat','README.md','LICENSE','THIRD-PARTY.md')
+    shortcuts=@('Settings','Companion','Finder','Uninstall')
 }
 if ($PlanOnly) { [pscustomobject]$plan | ConvertTo-Json; return }
 $info=& (Join-Path $PSScriptRoot 'Get-Compatibility.ps1') | ConvertFrom-Json
