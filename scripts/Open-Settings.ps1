@@ -9,7 +9,7 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 $xaml = Join-Path $root 'ui/Settings.xaml'
 $reader = [System.Xml.XmlReader]::Create($xaml)
 try { $window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
-$controlNames = @('Platform','Actions','OriginalPath','Status','SaveTheme','ChooseOriginal','Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','Guide','Repository','Spotlight','Launchpad','ControlCenter','Notifications','LayoutPreview','LayoutApply','LayoutRestore')
+$controlNames = @('Platform','Actions','OriginalPath','Status','SaveTheme','ChooseOriginal','Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','Guide','Repository','Spotlight','Launchpad','ControlCenter','Notifications','LayoutPreview','LayoutApply','LayoutRestore','DesktopLight','DesktopDark','DesktopRestore')
 $controls = @{}
 foreach ($name in $controlNames) {
     $controls[$name] = $window.FindName($name)
@@ -27,7 +27,7 @@ $script:job = $null
 $script:jobLabel = ''
 function Set-ActionState {
     $idle = $null -eq $script:job
-    foreach ($name in @('Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','ChooseOriginal','Spotlight','Launchpad','ControlCenter','Notifications','LayoutPreview','LayoutApply','LayoutRestore')) {
+    foreach ($name in @('Light','Dark','Restore','Dependencies','SeelenLoad','SeelenUnload','Dock','Explorer','Caption','ChooseOriginal','Spotlight','Launchpad','ControlCenter','Notifications','LayoutPreview','LayoutApply','LayoutRestore','DesktopLight','DesktopDark','DesktopRestore')) {
         $controls[$name].IsEnabled = $idle -and $supported
     }
     $controls.Dependencies.IsEnabled = $idle -and $supported -and $info.WinGetAvailable
@@ -36,6 +36,8 @@ function Set-ActionState {
     $hasOriginal = $script:original -and (Test-Path -LiteralPath $script:original -PathType Leaf)
     $controls.Light.IsEnabled = $idle -and $supported -and $hasOriginal
     $controls.Dark.IsEnabled = $idle -and $supported -and $hasOriginal
+    $controls.DesktopLight.IsEnabled = $idle -and $supported -and $hasOriginal
+    $controls.DesktopDark.IsEnabled = $idle -and $supported -and $hasOriginal
     $controls.Restore.IsEnabled = $idle -and $supported -and (Test-Path -LiteralPath $statePath -PathType Leaf)
 }
 function Set-Status([string]$Text) { $controls.Status.Text = $Text }
@@ -92,6 +94,21 @@ $controls.Restore.Add_Click({ if (Confirm-Task 'Open the saved original theme an
 $controls.Dependencies.Add_Click({
     $prompt = if ($info.CandidateProfile -eq 'win11-26h2-x64-limited') { 'Install Seelen UI and PowerToys through WinGet? Native Windhawk mods remain unavailable on build 26300.' } else { 'Install Seelen UI, Windhawk and PowerToys through WinGet? Upstream installers may request approval or elevation.' }
     if (Confirm-Task $prompt) { Start-Task 'Setup-Foundation.ps1' @('-Install') 'Dependency setup' } })
+$controls.DesktopLight.Add_Click({
+    if (Confirm-Task 'Exit Seelen and confirm no conflicting dock is enabled. Apply the native Light theme and Seelen layout together?') {
+        Start-Task 'Apply-Desktop.ps1' @('-Mode','Light','-OriginalTheme',$script:original,'-ConfirmNoConflict') 'Apply desktop Light'
+    }
+})
+$controls.DesktopDark.Add_Click({
+    if (Confirm-Task 'Exit Seelen and confirm no conflicting dock is enabled. Apply the native Dark theme and Seelen layout together?') {
+        Start-Task 'Apply-Desktop.ps1' @('-Mode','Dark','-OriginalTheme',$script:original,'-ConfirmNoConflict') 'Apply desktop Dark'
+    }
+})
+$controls.DesktopRestore.Add_Click({
+    if (Confirm-Task 'Exit Seelen first. Restore supported desktop preferences from the saved backups?') {
+        Start-Task 'Apply-Desktop.ps1' @('-Mode','Restore') 'Restore desktop'
+    }
+})
 $controls.LayoutPreview.Add_Click({
     $layoutArgs=@('-Mode','Preview')
     if ($info.NativeWindhawkPresets) { $layoutArgs+='-ToolbarOnly' }
