@@ -35,3 +35,24 @@ jobs:
       - name: Validate Companion search, CSharp audio and WPF
         shell: powershell
         run: ./tests/Test-Companion.ps1
+      - name: Validate installer deployment manifest
+        shell: powershell
+        run: ./tests/Test-Installer.ps1
+  package:
+    needs: validate
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package tracked source at tested commit
+        shell: powershell
+        run: |
+          git archive --format=zip --prefix=WinMacOS/ -o WinMacOS-development.zip HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+          Get-FileHash WinMacOS-development.zip -Algorithm SHA256 | Format-List | Out-File WinMacOS-development.sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinMacOS-development
+          path: |
+            WinMacOS-development.zip
+            WinMacOS-development.sha256.txt
