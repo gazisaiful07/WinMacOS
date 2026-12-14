@@ -38,8 +38,9 @@ if (Test-Path -LiteralPath $links -PathType Container) {
     } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
     if (@(Get-ChildItem -LiteralPath $links -Force).Count -eq 0) { Remove-Item -LiteralPath $links }
 }
-# Move out of the app directory before deleting it. Refuse to remove a redirected directory.
+# Archive, rather than recursively delete, the app; preserve any user-added files.
 if ((Get-Item -LiteralPath $app -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing redirected app directory.' }
 Set-Location -LiteralPath $base
-Remove-Item -LiteralPath $app -Recurse -Force
-Write-Host 'WinMacOS app removed. Backups and third-party applications retained.'
+$archive=Join-Path $base ('RemovedApp-'+[guid]::NewGuid().ToString('N'))
+[IO.Directory]::Move($app,$archive)
+Write-Host "WinMacOS app deactivated and archived at $archive. Backups and third-party applications retained."
