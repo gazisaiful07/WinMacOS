@@ -14,7 +14,11 @@ if ($Mode -eq 'Status') {
     return
 }
 if ($Mode -eq 'Disable') {
-    if ($existing) { Unregister-ScheduledTask -TaskName $taskName -TaskPath '\' -Confirm:$false }
+    if ($existing) {
+        Disable-ScheduledTask -TaskName $taskName -TaskPath '\' | Out-Null
+        if ($existing.State -eq 'Running') { Stop-ScheduledTask -TaskName $taskName -TaskPath '\' }
+        Unregister-ScheduledTask -TaskName $taskName -TaskPath '\' -Confirm:$false
+    }
     return
 }
 if ($existing) { Write-Host 'Appearance schedule is already registered.'; return }
