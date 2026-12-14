@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 [CmdletBinding()]
-param([switch]$ValidateOnly)
+param([switch]$ValidateOnly,[switch]$Resident,[int]$OwnerPid=0)
 $ErrorActionPreference = 'Stop'
 if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') { throw 'Launch with Windows PowerShell -STA.' }
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
@@ -210,11 +210,20 @@ foreach ($name in 'Wallpaper','Tint','Content','Search','Hint','Dismiss','Apps',
     if ($null -eq $ui[$name]) { throw "Missing Launchpad control: $name" }
 }
 if ($ValidateOnly) { Write-Host 'Launchpad XAML and Shell helper loaded. No desktop changes.'; return }
-$mutex=[Threading.Mutex]::new($false,'Local\WinMacOS.FullscreenLaunchpad')
+$mutexName=if ($Resident) { "Local\WinMacOS.Launchpad.Resident.$OwnerPid" } else { 'Local\WinMacOS.FullscreenLaunchpad' }
+$mutex=[Threading.Mutex]::new($false,$mutexName)
 $owned=$false
+$signal=$null
+$owner=$null
+$timer=$null
 try {
     try { $owned=$mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $owned=$true }
     if (-not $owned) { return }
+    if ($Resident) {
+        if ($OwnerPid -le 0) { throw 'Resident mode requires its hotkey owner process.' }
+        $owner=[Diagnostics.Process]::GetProcessById($OwnerPid)
+        $signal=[Threading.EventWaitHandle]::OpenExisting("Local\WinMacOS.Launchpad.Toggle.$OwnerPid")
+    }
     $window.Left=0
     $window.Top=0
     $window.Width=[Windows.SystemParameters]::PrimaryScreenWidth
@@ -246,7 +255,7 @@ try {
         [pscustomobject]@{ Name=[string]$app.Name; Target=$target; Icon=$icon; HasIcon=($null -ne $icon); Initial=$app.Name.Substring(0,1).ToUpperInvariant() }
     })
     # Keep help/manual/document shortcuts searchable, but omit them from the default pages.
-    $state=@{ Target=$null; Closing=$false; Filtered=@(); Page=0; PageSize=35; PageCount=1 }
+    $state=@{ Target=$null; Closing=$false; Filtered=@(); Page=0; PageSize=35; PageCount=1; Stopping=$false }
     function Show-LaunchpadPage([int]$Index) {
         $state.PageCount=[Math]::Max(1,[int][Math]::Ceiling($state.Filtered.Count / [double]$state.PageSize))
         $state.Page=[Math]::Min($state.PageCount-1,[Math]::Max(0,$Index))
@@ -267,15 +276,28 @@ try {
         $ui.Hint.Visibility=if ($ui.Search.Text.Length -eq 0) { 'Visible' } else { 'Collapsed' }
         Show-LaunchpadPage 0
     }
+    function Complete-LaunchpadClose {
+        if ($Resident) {
+            $window.Hide()
+            $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$null)
+            $ui.Content.Opacity=0
+            $target=$state.Target
+            $state.Target=$null
+            $state.Closing=$false
+            if ($target -and $target -match '^shell:AppsFolder\\[^"\r\n]+$') {
+                Start-Process -FilePath explorer.exe -ArgumentList ('"'+$target+'"')
+            }
+        } else { $window.Close() }
+    }
     function Close-Launchpad([string]$Target) {
         if ($state.Closing) { return }
         $state.Closing=$true
         $state.Target=$Target
-        if (-not [Windows.SystemParameters]::ClientAreaAnimation) { $window.Close(); return }
+        if (-not [Windows.SystemParameters]::ClientAreaAnimation) { Complete-LaunchpadClose; return }
         $fade=New-Object Windows.Media.Animation.DoubleAnimation
         $fade.From=1; $fade.To=0
         $fade.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(120))
-        $fade.Add_Completed({ $window.Close() })
+        $fade.Add_Completed({ Complete-LaunchpadClose })
         $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
     }
     $ui.Search.Add_TextChanged({ Refresh-Launchpad })
@@ -301,7 +323,7 @@ try {
             $e.Handled=$true; Close-Launchpad ([string]$state.Filtered[$state.Page*$state.PageSize].Target)
         }
     })
-    $window.Add_ContentRendered({
+    function Animate-LaunchpadOpen {
         [void]$window.Activate()
         [void]$ui.Search.Focus()
         if ([Windows.SystemParameters]::ClientAreaAnimation) {
@@ -310,13 +332,50 @@ try {
             $fade.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(180))
             $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
         } else { $ui.Content.Opacity=1 }
-    })
+    }
+    function Show-ResidentLaunchpad {
+        if ($state.Closing) { return }
+        $ui.Search.Text=''
+        Show-LaunchpadPage 0
+        $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$null)
+        $ui.Content.Opacity=0
+        $window.Show()
+        Animate-LaunchpadOpen
+    }
     Refresh-Launchpad
+    if ($Resident) {
+        $window.Add_Closing({
+            param($sender,$e)
+            if (-not $state.Stopping) { $e.Cancel=$true; Close-Launchpad }
+        })
+        $timer=[Windows.Threading.DispatcherTimer]::new()
+        $timer.Interval=[TimeSpan]::FromMilliseconds(40)
+        $timer.Add_Tick({
+            if ($owner.HasExited) {
+                $state.Stopping=$true
+                $timer.Stop()
+                $window.Close()
+                [Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown()
+                return
+            }
+            if ($signal.WaitOne(0)) {
+                if ($window.IsVisible) { Close-Launchpad }
+                else { Show-ResidentLaunchpad }
+            }
+        })
+        $timer.Start()
+        [Windows.Threading.Dispatcher]::Run()
+        return
+    }
+    $window.Add_ContentRendered({ Animate-LaunchpadOpen })
     [void]$window.ShowDialog()
     if ($state.Target -and $state.Target -match '^shell:AppsFolder\\[^"\r\n]+$') {
         Start-Process -FilePath explorer.exe -ArgumentList ('"'+$state.Target+'"')
     }
 } finally {
+    if ($null -ne $timer) { $timer.Stop() }
+    if ($null -ne $signal) { $signal.Dispose() }
+    if ($null -ne $owner) { $owner.Dispose() }
     if ($owned) { $mutex.ReleaseMutex() }
     $mutex.Dispose()
 }
