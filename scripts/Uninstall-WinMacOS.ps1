@@ -9,15 +9,9 @@ $marker=Join-Path $app '.winmacos-install.json'
 $state=Join-Path $base 'original-theme-path.txt'
 $appearance=Join-Path $base 'appearance-backup.clixml'
 if (-not $SkipThemeRestore) {
-    if (Test-Path -LiteralPath (Join-Path $base 'motion-original.txt')) { & (Join-Path $PSScriptRoot 'Set-WindowMotion.ps1') -Mode Restore }
-    if (Test-Path -LiteralPath $state -PathType Leaf) {
-        & (Join-Path $PSScriptRoot 'Apply-NativeTheme.ps1') -Mode Restore
-        Write-Host 'Verify that the original theme is active before removing the app.'
-    } elseif (Test-Path -LiteralPath $appearance -PathType Leaf) {
-        & (Join-Path $PSScriptRoot 'Apply-Appearance.ps1') -Mode Restore
-    } else { Write-Host 'No saved appearance transaction found.' }
+    & (Join-Path $PSScriptRoot 'Apply-Desktop.ps1') -Mode Restore
 }
-Write-Host 'For any enabled Windhawk mods, restore their saved presets or disable them in Windhawk; undo Seelen settings using Seelen UI. Upstream dependencies are intentionally not uninstalled.'
+Write-Host 'For any enabled Windhawk mods, restore their saved presets or disable them in Windhawk. Upstream dependencies are intentionally not uninstalled.'
 Write-Host 'Recovery backups and generated theme assets will be retained.'
 if (-not $RemoveApp) { Write-Host 'Recovery only; app files unchanged.'; return }
 if (-not (Test-Path -LiteralPath $marker -PathType Leaf)) { throw 'No recognized WinMacOS app installation. Nothing removed.' }
