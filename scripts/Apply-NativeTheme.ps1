@@ -5,8 +5,8 @@ param(
     [string]$OriginalTheme
 )
 $ErrorActionPreference = 'Stop'
-$os = Get-CimInstance Win32_OperatingSystem
-if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -notin @(19045,26100,26200)) { throw 'Requires a candidate Windows client build.' }
+$info = & (Join-Path $PSScriptRoot 'Get-Compatibility.ps1') | ConvertFrom-Json
+if ($info.CandidateProfile -eq 'unsupported') { throw 'Requires a candidate Windows client build.' }
 $base = Join-Path $env:LOCALAPPDATA 'WinMacOS'
 $state = Join-Path $base 'original-theme-path.txt'
 if ($Mode -eq 'Restore') {
